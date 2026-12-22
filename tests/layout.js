@@ -5,7 +5,7 @@ const b = await chromium.launch({
   ignoreDefaultArgs: ["--hide-scrollbars"],
 });
 try {
-  for (const scale of [1, 1.25, 1.5]) {
+  for (const scale of [0.9, 1, 1.25, 1.5]) {
     const p = await b.newPage({
       deviceScaleFactor: scale,
       reducedMotion: "reduce",
@@ -49,13 +49,21 @@ try {
         width: innerWidth,
         side: rect(".side").width,
         gutter: rect(".reader").left - rect(".side").right,
+        rightGutter: document.documentElement.clientWidth - rect("aside").right,
+        icon: rect("header button svg").width,
         body: rect("article").width,
         font: getComputedStyle(document.querySelector("article")).fontSize,
         outline: rect("aside").width,
       };
     });
     console.log(scale, dims);
-    assert.ok(dims.gutter < dims.width * 0.05);
+    assert.ok(dims.gutter < dims.width * 0.025);
+    assert.ok(Math.abs(dims.gutter - dims.rightGutter) < 1);
+    if (scale <= 1) {
+      assert.equal(dims.font, "18px");
+      assert.ok(Math.abs(dims.icon - 1.1875 * 18) < 0.1);
+      assert.equal(dims.side, 297);
+    }
     assert.ok(dims.body > dims.width * 0.62);
     await check();
     if (scale === 1.25) {

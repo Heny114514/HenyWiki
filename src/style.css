@@ -6,12 +6,12 @@
     "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   --serif: Georgia, "Songti SC", "Noto Serif CJK SC", SimSun, serif;
   --gutter: clamp(18px, 2.8vw, 3rem);
-  --content-max: clamp(1140px, 81vw, 92rem);
+  --content-max: clamp(1140px, 81vw, 1840px);
 }
 /* Scale with the available CSS viewport, not device pixel density. */
 @media screen and (min-width: 1800px) {
   :root {
-    font-size: clamp(100%, 0.83vw, 125%);
+    font-size: clamp(100%, 0.83vw, 112.5%);
   }
 }
 .dark {
@@ -457,7 +457,8 @@ dialog,
 }
 @media screen and (min-width: 801px) {
   .shell:has(main > .reader) {
-    --content-max: 108rem;
+    /* Keep the reading columns flush with the header even when zoomed out. */
+    --content-max: 100%;
     --gutter: clamp(16px, 2vw, 3rem);
   }
   .reader:has(> aside > .outline:only-child) {
