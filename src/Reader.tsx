@@ -132,6 +132,8 @@ export default function Reader({
   const [toc, set] = useState<HTMLElement[]>([]),
     [back, links] = useState<string[]>([]);
   const ref = useRef<HTMLElement>(null);
+  const outline = useRef<HTMLElement>(null);
+  const [current, setCurrent] = useState(0);
   useEffect(() => {
     let live = true;
     links([]);
@@ -245,6 +247,57 @@ export default function Reader({
       window.removeEventListener("scroll", record);
     };
   }, [page, heading, dark]);
+  useLayoutEffect(() => {
+    if (!toc.length) return;
+    const article = ref.current!;
+    const cutoff = parseFloat(getComputedStyle(toc[0]).scrollMarginTop) + 1;
+    const update = () => {
+      // Short final sections may never reach the heading scroll margin.
+      if (
+        scrollY > 0 &&
+        scrollY + innerHeight >= document.documentElement.scrollHeight - 1
+      ) {
+        setCurrent(toc.length - 1);
+        return;
+      }
+      let low = 0;
+      let high = toc.length;
+      while (low < high) {
+        const mid = Math.floor((low + high) / 2);
+        if (toc[mid].getBoundingClientRect().top <= cutoff) low = mid + 1;
+        else high = mid;
+      }
+      setCurrent(Math.max(0, low - 1));
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(article);
+    update();
+    window.addEventListener("scroll", update);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [toc]);
+
+  useLayoutEffect(() => {
+    const panel = outline.current!;
+    const item = panel.querySelector<HTMLElement>('[aria-current="location"]');
+    if (!item) return;
+    const reveal = () => {
+      if (getComputedStyle(panel).position !== "sticky") return;
+      const top = item.offsetTop - panel.scrollTop;
+      const space = panel.clientHeight - item.offsetHeight;
+      // Only move the outline. scrollIntoView can also move the article.
+      if (top < 0 || top > space) panel.scrollTop += top - space / 2;
+    };
+    const observer = new ResizeObserver(reveal);
+    observer.observe(panel);
+    reveal();
+    return () => observer.disconnect();
+  }, [toc, current]);
+
   const series = w.tree
     .filter(
       (e) =>
@@ -294,7 +347,7 @@ export default function Reader({
           </a>
         ))}
       </div>
-      <aside className={expanded ? "expanded" : ""}>
+      <aside ref={outline} className={expanded ? "expanded" : ""}>
         <button
           className="outline"
           aria-expanded={expanded}
@@ -305,7 +358,8 @@ export default function Reader({
         {toc.map((h, i) => (
           <button
             key={i}
-            style={{ paddingLeft: (Number(h.tagName[1]) - 1) * 10 }}
+            aria-current={current === i ? "location" : undefined}
+            style={{ paddingLeft: 8 + (Number(h.tagName[1]) - 1) * 10 }}
             onClick={() => {
               expand(false);
               requestAnimationFrame(() => h.scrollIntoView());

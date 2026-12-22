@@ -480,6 +480,15 @@ aside button {
   margin: 0.6875rem 0;
   color: var(--mid);
 }
+aside button:not(.outline) {
+  width: 100%;
+  border-radius: 4px;
+}
+aside button[aria-current="location"] {
+  color: var(--link);
+  background: var(--hover);
+  box-shadow: inset 3px 0 var(--link);
+}
 article {
   font-size: var(--size);
   font-family: var(--face);
