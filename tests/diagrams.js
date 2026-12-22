@@ -53,7 +53,7 @@ try {
       encodeURIComponent(path),
   );
   const box = page.locator(".diagram-viewport").nth(1);
-  await page.waitForSelector(".diagram-hint");
+  await page.waitForSelector('.diagram-viewport[tabindex="0"]');
   await box.scrollIntoViewIfNeeded();
   const check = async (size) => {
     const dims = await page
@@ -74,7 +74,7 @@ try {
     console.log(size, dims);
   };
   await check(16);
-  assert.equal(await page.locator(".diagram-hint").count(), 1);
+  assert.equal(await page.locator(".diagram-hint").count(), 0);
   await box.hover();
   const initialY = await page.evaluate(() => scrollY);
   await page.mouse.wheel(0, 120);

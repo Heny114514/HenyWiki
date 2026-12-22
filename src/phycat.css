@@ -383,23 +383,11 @@ article .diagram-viewport img {
   margin-inline: auto;
   cursor: auto;
 }
-article .diagram-hint {
-  display: block;
-  margin-top: 6px;
-  text-align: center;
-  font:
-    12px/1.5 system-ui,
-    sans-serif;
-  color: var(--soft);
-}
 @media print {
   article .diagram-viewport {
     overflow: visible;
   }
   article .diagram-viewport img {
     max-width: 100%;
-  }
-  article .diagram-hint {
-    display: none;
   }
 }

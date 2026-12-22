@@ -113,27 +113,20 @@ function ChartViewport({ image }: { image: Chart }) {
     return () => box.removeEventListener("wheel", pan);
   }, [wide]);
   return (
-    <>
-      <span
-        className="diagram-viewport"
-        ref={ref}
-        tabIndex={wide ? 0 : undefined}
-        role="region"
-        aria-label={wide ? "流程图，可左右滚动" : "流程图"}
-      >
-        <img
-          src={image.url}
-          alt="Mermaid"
-          width={image.width}
-          height={image.height}
-          style={{ width: image.width / baseFont + "em" }}
-        />
-      </span>
-      {wide && (
-        <span className="diagram-hint" aria-hidden="true">
-          ↔ Shift + 滚轮或触控板双指横滑
-        </span>
-      )}
-    </>
+    <span
+      className="diagram-viewport"
+      ref={ref}
+      tabIndex={wide ? 0 : undefined}
+      role="region"
+      aria-label={wide ? "流程图，可左右滚动" : "流程图"}
+    >
+      <img
+        src={image.url}
+        alt="Mermaid"
+        width={image.width}
+        height={image.height}
+        style={{ width: image.width / baseFont + "em" }}
+      />
+    </span>
   );
 }
