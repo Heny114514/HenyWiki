@@ -14,49 +14,8 @@ import { route, index, content, type Entry, type Wiki } from "./data";
 import { lookup, wikiLinks, type Page } from "./document";
 import { Star, Network } from "lucide-react";
 
-let serial = 0;
-function Diagram({ code, dark }: { code: string; dark: boolean }) {
-  const [url, set] = useState("");
-  useEffect(() => {
-    let active = true;
-    import("mermaid")
-      .then(async ({ default: m }) => {
-        const styles = getComputedStyle(document.documentElement);
-        const color = (name: string) =>
-          styles.getPropertyValue("--" + name).trim();
-        m.initialize({
-          theme: "base",
-          themeVariables: {
-            darkMode: dark,
-            primaryColor: dark ? "#0f222b" : "#eefafa",
-            primaryTextColor: color("text-color"),
-            primaryBorderColor: color("accent"),
-            lineColor: color("text-color-secondary"),
-            clusterBkg: dark ? "#122033" : "#f7efff",
-            clusterBorder: color("secondary-color"),
-            background: color("bg-color"),
-          },
-          securityLevel: "strict",
-          startOnLoad: false,
-          suppressErrorRendering: true,
-        });
-        const { svg } = await m.render("diagram" + serial++, code);
-        if (active)
-          set("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg));
-      })
-      .catch(() => set("error"));
-    return () => {
-      active = false;
-    };
-  }, [code, dark]);
-  return url === "error" ? (
-    <code>{code}</code>
-  ) : url ? (
-    <img src={url} alt="Mermaid" />
-  ) : (
-    "正在绘图…"
-  );
-}
+import Diagram from "./Diagram";
+
 function Asset({
   file,
   blob,
