@@ -1,0 +1,53 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+const browser = await chromium.launch({ channel: "chrome" });
+try {
+  const p = await browser.newPage({ viewport: { width: 1360, height: 920 } });
+  p.on("pageerror", (e) => console.log("error", e.message));
+  p.on("requestfailed", (r) =>
+    console.log("fail", r.url().slice(0, 110), r.failure()),
+  );
+  p.on("response", (r) => {
+    if (!r.ok()) console.log("HTTP", r.status(), r.url().slice(0, 120));
+  });
+  const base = process.argv[2] || "http://localhost:4173/HenyWiki/";
+  await p.goto(base);
+  await p.waitForSelector(".hero", { timeout: 20000 });
+  await p.waitForTimeout(2000);
+  await p.screenshot({ path: "/tmp/heny.png" });
+  await p.click(".search");
+  await p.fill("input", "库仑定律");
+  await p.waitForSelector(".result");
+  console.log("search", await p.locator(".result").count());
+  await p.keyboard.press("Escape");
+  await p.click('a[href="#/graph"]');
+  await p.waitForSelector("canvas");
+  console.log("graph ok");
+  await p.goto(base + "#/note/" + encodeURIComponent("大学物理/静电场分布.md"));
+  await p.waitForSelector("article", { timeout: 60000 });
+  await p.reload();
+  await p.waitForSelector("article");
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.waitForTimeout(1500);
+  console.log(
+    await p.evaluate(() => [
+      document.title,
+      document.body.scrollWidth,
+      document.querySelectorAll(".katex").length,
+      Array.from(document.images).map((i) => i.naturalWidth),
+      document.querySelector("article").innerText.slice(0, 160),
+    ]),
+  );
+  assert.ok(await p.locator(".katex").count());
+  assert.ok(await p.locator("article img").count());
+  assert.ok(
+    await p.evaluate(() =>
+      Array.from(document.images).every((i) => i.naturalWidth > 0),
+    ),
+  );
+  assert.equal(await p.evaluate(() => document.body.scrollWidth), 390);
+  console.log("formula errors", await p.locator(".katex-error").count());
+  await p.screenshot({ path: "/tmp/henym.png" });
+} finally {
+  await browser.close();
+}
