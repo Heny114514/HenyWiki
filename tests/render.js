@@ -9,7 +9,7 @@ try {
   await p.route("https://api.github.com/**", (r) => r.fulfill({ json: [] }));
   await p.route("https://raw.githubusercontent.com/**", (r) => {
     const url = r.request().url();
-    if (url.endsWith("version.json"))
+    if (new URL(url).pathname.includes("/wiki-index/versions/"))
       return r.fulfill({
         json: {
           schema: 1,

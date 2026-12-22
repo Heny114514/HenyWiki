@@ -1,4 +1,4 @@
-import { get, set } from "idb-keyval";
+import { get, set, update as modify } from "idb-keyval";
 export type Entry = {
   path: string;
   sha: string;
@@ -8,6 +8,9 @@ export type Entry = {
   tags: string[];
 };
 export type Wiki = {
+  revision?: number;
+  updatedAt?: string;
+  noteCount?: number;
   indexSha: string;
   sourceSha: string;
   tree: Entry[];
@@ -45,15 +48,58 @@ export async function cached<T>(
   await save(key, value);
   return value;
 }
-export async function update(old?: Wiki): Promise<Wiki> {
-  const v = await (
-    await request(base + "refs/heads/wiki-index/version.json")
-  ).json();
-  const valid = (s: string) =>
-    typeof s === "string" && /^[a-f0-9]{40}$/.test(s);
-  if (v.schema !== 1 || !valid(v.sourceSha) || !valid(v.indexSha))
-    throw Error("未知索引");
-  if (old?.indexSha === v.indexSha) return old!;
+export class StaleIndex extends Error {}
+
+export function saveSnapshot(w: Wiki) {
+  // A slower tab must not overwrite a newer snapshot.
+  return modify<Wiki>("snapshot", (latest) =>
+    latest && (latest.revision ?? 0) > (w.revision ?? 0) ? latest : w,
+  ).catch(() => {});
+}
+
+const valid = (s: string) => typeof s === "string" && /^[a-f0-9]{40}$/.test(s);
+
+async function manifest(force: boolean) {
+  const load = async () => {
+    const now = Date.now();
+    // Raw may ignore query strings. Reuse each path only after ten minutes.
+    const minute = Math.floor(now / 60000);
+    const ref = force ? "wiki-index/" : "refs/heads/wiki-index/";
+    const endpoint = base + ref + "versions/" + (minute % 10) + ".json";
+    const v = await (
+      await request(endpoint + "?v=" + (force ? now : minute))
+    ).json();
+    if (
+      v.schema !== 1 ||
+      !valid(v.sourceSha) ||
+      !valid(v.indexSha) ||
+      (v.revision !== undefined &&
+        (!Number.isSafeInteger(v.revision) || v.revision < 1))
+    )
+      throw Error("未知索引");
+    return { time: now, v };
+  };
+  if (typeof indexedDB === "undefined" || !navigator.locks)
+    return (await load()).v;
+  return navigator.locks.request("heny-wiki-version", async () => {
+    const last = await read("manifest");
+    const age = Date.now() - last?.time;
+    if (!force && age >= 0 && age < 15000) return last.v;
+    const result = await load();
+    await save("manifest", result);
+    return result.v;
+  });
+}
+
+export async function update(old?: Wiki, force = false): Promise<Wiki> {
+  const v = await manifest(force);
+  if (
+    old?.revision &&
+    ((v.revision ?? 0) < old.revision ||
+      (v.revision === old.revision && v.indexSha !== old.indexSha))
+  )
+    throw new StaleIndex();
+  if (old && old.indexSha === v.indexSha) return old;
   const tree: Entry[] = await (
     await request(base + v.indexSha + "/tree.json")
   ).json();
@@ -71,6 +117,11 @@ export async function update(old?: Wiki): Promise<Wiki> {
     )
   )
     throw Error("目录无效");
+  if (
+    v.noteCount !== undefined &&
+    v.noteCount !== tree.filter((e) => e.type === "note").length
+  )
+    throw Error("笔记数量不匹配");
   const changes = old
     ? tree
         .filter((e) => old.tree.find((o) => o.path === e.path)?.sha !== e.sha)
@@ -115,31 +166,15 @@ export function resolve(tree: Entry[], from: string, target: string) {
       e.aliases?.includes(target),
   );
 }
-export async function recent(w: Wiki) {
-  return cached<[string, string][]>("dates" + w.sourceSha, async () => {
-    const api = "https://api.github.com/repos/Heny114514/obsidianNotes/commits";
-    const list = await (
-      await request(api + "?per_page=8&sha=" + w.sourceSha)
-    ).json();
-    const result = new Map<string, string>();
-    for (const c of list) {
-      const detail = await (await request(api + "/" + c.sha)).json();
-      for (const f of detail.files)
-        if (
-          !result.has(f.filename) &&
-          w.tree.some((e) => e.type === "note" && e.path === f.filename)
-        )
-          result.set(f.filename, c.commit.committer.date.slice(0, 10));
-      if (result.size >= 6) break;
-    }
-    return [...result];
-  }).catch(async () => {
-    const dates = await (
-      await request(import.meta.env.BASE_URL + "dates.json")
-    ).json();
-    return w.tree
-      .filter((e) => e.type === "note" && dates[e.sha])
-      .map<[string, string]>((e) => [e.path, dates[e.sha]])
-      .sort((a, b) => b[1].localeCompare(a[1]));
-  });
+export async function recent(w: Wiki): Promise<[string, string][]> {
+  if (!w.revision) return [];
+  const list = await index<{ path: string; updatedAt: string }[]>(w, "recent");
+  const notes = new Set(
+    w.tree.filter((e) => e.type === "note").map((e) => e.path),
+  );
+  return list
+    .filter(
+      (e) => notes.has(e.path) && Number.isFinite(Date.parse(e.updatedAt)),
+    )
+    .map((e) => [e.path, e.updatedAt.slice(0, 10)]);
 }

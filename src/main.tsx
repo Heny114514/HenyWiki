@@ -39,7 +39,8 @@ import {
 } from "lucide-react";
 import {
   read,
-  save,
+  saveSnapshot,
+  StaleIndex,
   update,
   uri,
   decode,
@@ -67,40 +68,66 @@ function stored<T>(key: string, initial: T) {
 }
 function useWiki(path: string) {
   const [view, set] = useState<{ w?: Wiki; page?: Page; error?: string }>({});
-  const [status, report] = useState("正在同步"),
+  const [status, report] = useState("正在检查"),
+    [checked, setChecked] = useState<number>(),
     [tick, reload] = useState(0);
   const current = useRef<Wiki>(undefined);
+  const manual = useRef(false);
+  const lastCheck = useRef(0);
   useEffect(() => {
     let live = true,
       busy = false,
       timer: number,
-      delay = 120000;
+      delay = 60000;
+    function pause() {
+      clearTimeout(timer);
+      if (!navigator.onLine) report("离线阅读");
+    }
     async function sync() {
-      if (!live || busy || document.hidden) return;
+      if (!live || busy || document.hidden || !navigator.onLine) return;
       busy = true;
       clearTimeout(timer);
-      report("正在同步");
+      const force = manual.current;
+      manual.current = false;
+      lastCheck.current = Date.now();
+      report("正在检查");
       try {
         const old = current.current,
-          w = await update(old);
+          w = await update(old, force);
+        if (!live) return;
+        setChecked(Date.now());
         if (w !== old) {
+          report("正在更新");
           const page = await prepare(w, path, !!old);
           if (!live) return;
           current.current = w;
           set({ w, page });
-          void save("snapshot", w);
+          void saveSnapshot(w);
         }
-        delay = 120000;
+        delay = 60000;
         report("已同步");
-      } catch {
-        if (live) {
+      } catch (err) {
+        if (!live) return;
+        if (err instanceof StaleIndex) {
+          report("等待最新索引");
+          delay = 60000;
+        } else {
           report("同步失败 · 重试");
           delay = Math.min(960000, delay * 2);
         }
       } finally {
         busy = false;
-        if (live && !document.hidden) timer = window.setTimeout(sync, delay);
+        if (live && !navigator.onLine) pause();
+        else if (live && !document.hidden)
+          timer = window.setTimeout(sync, delay);
       }
+    }
+    function visibility() {
+      if (document.hidden) pause();
+      else void sync();
+    }
+    function focus() {
+      if (Date.now() - lastCheck.current >= 15000) void sync();
     }
     async function start() {
       const w = current.current ?? (await read("snapshot"));
@@ -114,19 +141,29 @@ function useWiki(path: string) {
           if (live) set({ w, error: "正文暂不可用，请重试" });
         }
       }
-      if (live) {
-        document.addEventListener("visibilitychange", sync);
-        void sync();
-      }
+      if (!live) return;
+      document.addEventListener("visibilitychange", visibility);
+      window.addEventListener("focus", focus);
+      window.addEventListener("offline", pause);
+      window.addEventListener("online", sync);
+      if (navigator.onLine) void sync();
+      else pause();
     }
     void start();
     return () => {
       live = false;
       clearTimeout(timer);
-      document.removeEventListener("visibilitychange", sync);
+      document.removeEventListener("visibilitychange", visibility);
+      window.removeEventListener("focus", focus);
+      window.removeEventListener("offline", pause);
+      window.removeEventListener("online", sync);
     };
   }, [path, tick]);
-  return { ...view, status, retry: () => reload((x) => x + 1) };
+  function retry() {
+    manual.current = true;
+    reload((x) => x + 1);
+  }
+  return { ...view, status, checked, retry };
 }
 function Tree({
   notes,
@@ -258,7 +295,7 @@ function App() {
   const [kind = "", raw = "", anchor] = hash.slice(2).split(/[/#]/);
   const path = decode(raw),
     heading = decode(anchor);
-  const { w, page, error, status, retry } = useWiki(
+  const { w, page, error, status, checked, retry } = useWiki(
     kind === "note" ? path : "",
   );
   const [open, expand] = stored<string[]>("open", []),
@@ -377,8 +414,8 @@ function App() {
   }
   const recentPaths = [
     ...new Set([
-      ...(w?.recent || []).filter((p) => notes.some((n) => n.path === p)),
       ...dates.map((d) => d[0]),
+      ...(w?.recent || []).filter((p) => notes.some((n) => n.path === p)),
     ]),
   ];
   function cards(all = false) {
@@ -448,12 +485,21 @@ function App() {
         <button
           className="sync"
           onClick={retry}
-          title={"检查更新 " + (w?.indexSha || "")}
+          title={[
+            w && "索引版本  " + w.indexSha.slice(0, 7),
+            w?.updatedAt &&
+              "发布时间  " + new Date(w.updatedAt).toLocaleString(),
+            checked && "上次检查  " + new Date(checked).toLocaleString(),
+            w && "笔记数量  " + notes.length,
+            "点击强制检查更新",
+          ]
+            .filter(Boolean)
+            .join("\n")}
         >
           <em className={status === "已同步" ? "ok" : ""} />
           {status} <small>{w?.indexSha.slice(0, 7)}</small>
           <RefreshCw
-            className={status === "正在同步" ? "syncing" : undefined}
+            className={status.startsWith("正在") ? "syncing" : undefined}
           />
         </button>
       </section>

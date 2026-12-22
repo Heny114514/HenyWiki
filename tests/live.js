@@ -11,9 +11,21 @@ try {
     if (!r.ok()) console.log("HTTP", r.status(), r.url().slice(0, 120));
   });
   const base = process.argv[2] || "http://localhost:4173/HenyWiki/";
+  let apiCalls = 0;
+  p.on("request", (r) => {
+    if (new URL(r.url()).hostname === "api.github.com") apiCalls++;
+  });
+  const recent = p.waitForResponse((r) => r.url().endsWith("/recent.json"));
   await p.goto(base);
   await p.waitForSelector(".hero", { timeout: 20000 });
-  await p.waitForTimeout(2000);
+  const entries = await (await recent).json();
+  await p.waitForSelector(".row time:not(:empty)");
+  assert.deepEqual(
+    await p.locator(".row").evaluateAll((rows) => rows.map((row) => row.title)),
+    entries.slice(0, 7).map((e) => e.path),
+  );
+  assert.equal(apiCalls, 0);
+  console.log("recent index matched", entries.length, "entries");
   await p.screenshot({ path: "/tmp/heny.png" });
   await p.click(".search");
   await p.fill("input", "库仑定律");
