@@ -118,7 +118,7 @@
       background-color 180ms,
       color 150ms;
   }
-  @media (max-width: 800px) {
+  @media (width <= 960px) {
     .side {
       display: flex;
       translate: -100% 0;
@@ -129,7 +129,7 @@
       visibility: visible;
     }
   }
-  @media (min-width: 801px) {
+  @media (width > 960px) {
     .collapsed .side {
       display: flex;
       translate: -100% 0;

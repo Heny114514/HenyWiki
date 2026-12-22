@@ -1,5 +1,18 @@
 :root {
-  --width: 254px;
+  --width: clamp(234px, 18.5vw, 16.5rem);
+  --bar: clamp(56px, 8vh, 4.125rem);
+  --sans:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --serif: Georgia, "Songti SC", "Noto Serif CJK SC", SimSun, serif;
+  --gutter: clamp(18px, 2.8vw, 3rem);
+  --content-max: clamp(1140px, 81vw, 92rem);
+}
+/* Scale with the available CSS viewport, not device pixel density. */
+@media screen and (min-width: 1800px) {
+  :root {
+    font-size: clamp(100%, 0.83vw, 125%);
+  }
 }
 .dark {
   color-scheme: dark;
@@ -10,11 +23,7 @@
 body {
   background: var(--bg);
   color: var(--text);
-  font:
-    15px/1.6 -apple-system,
-    BlinkMacSystemFont,
-    "PingFang SC",
-    sans-serif;
+  font: 0.9375rem/1.6 var(--sans);
 }
 a,
 button {
@@ -44,15 +53,15 @@ nav a,
 h2 a {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.625rem;
 }
 button:hover,
 a:hover {
   color: var(--green);
 }
 svg {
-  width: 19px;
-  height: 19px;
+  width: 1.1875rem;
+  height: 1.1875rem;
   stroke-width: 1.8;
   flex: none;
 }
@@ -64,36 +73,40 @@ svg {
   background: var(--side);
   display: flex;
   flex-direction: column;
-  padding: 0 15px;
+  padding: 0 clamp(10px, 1vw, 15px);
   z-index: 5;
 }
 .brand {
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 700;
   letter-spacing: -0.6px;
-  padding: 23px 11px 25px;
-  gap: 12px;
+  min-height: var(--bar);
+  padding: 0 11px;
+  margin-bottom: clamp(6px, 1.5vh, 16px);
+  gap: 0.75rem;
 }
 i {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 2.75rem;
+  height: 2.75rem;
   border-radius: 12px;
   flex: none;
 }
 .brand img {
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: 10px;
 }
 i svg {
-  width: 23px;
-  height: 23px;
+  width: 1.4375rem;
+  height: 1.4375rem;
 }
 nav a {
-  padding: 9px 14px;
+  padding: 0.5625rem 14px;
   border-radius: 8px;
   color: var(--mid);
-  gap: 13px;
+  gap: 0.8125rem;
   margin-bottom: 3px;
 }
 .active,
@@ -107,25 +120,26 @@ nav a:hover,
   font-weight: 600;
 }
 .treehead {
-  margin: 18px 9px 8px;
-  padding: 19px 4px 4px;
+  margin: clamp(6px, 1.6vh, 18px) 9px 8px;
+  padding: clamp(8px, 1.8vh, 19px) 4px 4px;
   border-top: 1px solid var(--rule);
-  font-size: 13px;
+  font-size: 0.8125rem;
   letter-spacing: 1px;
   color: var(--soft);
   justify-content: space-between;
 }
 .tree {
   overflow: auto;
-  scrollbar-width: thin;
+  min-height: 0;
+  overscroll-behavior: contain;
   color: var(--mid);
   flex: 1;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .tree button,
 .tree a {
-  padding: 8px 7px;
-  gap: 7px;
+  padding: 0.5rem 4px;
+  gap: 5px;
   border-radius: 6px;
   width: 100%;
 }
@@ -142,11 +156,11 @@ strong,
 h2 a svg,
 .row svg:last-child,
 .cards a > svg {
-  width: 16px;
+  width: 1rem;
   color: var(--soft);
 }
 .tree button svg:first-child {
-  width: 13px;
+  width: 0.8125rem;
 }
 .tree button svg:nth-child(2) {
   color: #739784;
@@ -154,22 +168,24 @@ h2 a svg,
 }
 small,
 time {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--soft);
 }
 .tree small {
   margin-left: auto;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .branch {
-  margin-left: 14px;
-  padding-left: 5px;
+  margin-left: 9px;
+  padding-left: 3px;
   border-left: 1px solid var(--rule);
 }
 .sync {
-  padding: 18px 10px;
+  padding: clamp(9px, 1.7vh, 18px) 8px;
+  gap: 7px;
+  white-space: nowrap;
   border-top: 1px solid var(--rule);
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--mid);
 }
 .sync svg,
@@ -192,16 +208,19 @@ time {
   margin-left: var(--width);
 }
 header {
-  height: 66px;
+  height: var(--bar);
   border-bottom: 1px solid var(--rule);
-  padding: 0 3.6%;
-  gap: 21px;
+  padding-inline: max(
+    var(--gutter),
+    calc((100% - var(--content-max)) / 2 + var(--gutter))
+  );
+  gap: clamp(12px, 1.5vw, 21px);
   color: var(--mid);
   position: sticky;
   top: 0;
   z-index: 3;
   background: var(--bg);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .crumb {
   border-left: 1px solid var(--rule);
@@ -212,7 +231,7 @@ header {
   background: var(--side);
   border: 1px solid var(--rule);
   color: var(--soft);
-  width: 265px;
+  width: clamp(208px, 21vw, 16.5625rem);
   padding: 6px 10px;
   border-radius: 9px;
   flex: none;
@@ -221,20 +240,25 @@ kbd {
   margin-left: auto;
   border: 1px solid var(--rule);
   background: var(--bg);
-  font: 12px system-ui;
+  font: 0.75rem system-ui;
   padding: 1px 5px;
   border-radius: 5px;
 }
 main {
-  max-width: 1140px;
+  max-width: var(--content-max);
+  container: content / inline-size;
   margin: auto;
-  padding: 32px 5% 70px;
+  padding: clamp(16px, 3vh, 32px) var(--gutter) 70px;
 }
 .hero {
   border-radius: 18px;
   background: linear-gradient(135deg, #dfe8f7, #fff1d9 38%);
   container-type: inline-size;
-  padding: 42px 4%;
+  padding: clamp(24px, 4.5vh, 3rem) 4%;
+  min-height: 16cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   color: #382737;
   overflow: hidden;
   position: relative;
@@ -249,26 +273,26 @@ main {
   z-index: -1;
 }
 .hero div {
-  font-size: 11px;
+  font-size: 0.6875rem;
   letter-spacing: 2.3px;
   font-weight: 600;
   color: #695265;
 }
 .hero h1 {
-  font-size: clamp(30px, 3.1vw, 46px);
+  font-size: clamp(30px, 4.4cqw, 2.875rem);
   margin: 7px 0 13px;
   letter-spacing: -1px;
-  font-family: Georgia, "Songti SC", serif;
+  font-family: var(--serif);
   line-height: 1.45;
 }
 .hero p {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: #5d4959;
   margin: 0;
   gap: 7px;
 }
 .hero svg {
-  width: 17px;
+  width: 1.0625rem;
 }
 
 .dark .hero {
@@ -280,8 +304,8 @@ main {
 }
 
 h2 {
-  font-size: 20px;
-  margin: 32px 0 16px;
+  font-size: 1.25rem;
+  margin: clamp(18px, 3.4vh, 32px) 0 clamp(10px, 1.7vh, 16px);
   letter-spacing: 0.3px;
 }
 h2 svg,
@@ -292,12 +316,12 @@ article a,
   color: var(--green);
 }
 h2 svg {
-  width: 21px;
-  height: 21px;
+  width: 1.3125rem;
+  height: 1.3125rem;
 }
 h2 a {
   margin-left: auto;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--mid);
   font-weight: 400;
   gap: 3px;
@@ -305,13 +329,13 @@ h2 a {
 .cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: 0.875rem;
 }
 .cards a {
-  padding: 20px 16px;
+  padding: clamp(12px, 2.1vh, 20px) 16px;
   border: 1px solid var(--rule);
   border-radius: 13px;
-  gap: 13px;
+  gap: 0.8125rem;
 }
 .cards a:hover {
   border-color: #95b9a5;
@@ -328,7 +352,7 @@ h2 a {
   display: block;
 }
 .cards strong {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
 }
 .c0 {
@@ -357,8 +381,8 @@ h2 a {
 }
 .row {
   border-bottom: 1px solid var(--rule);
-  padding: 15px 5px;
-  gap: 13px;
+  padding: 0.9375rem 5px;
+  gap: 0.8125rem;
 }
 .row:hover {
   background: var(--side);
@@ -384,17 +408,17 @@ dialog,
   border-radius: 15px;
   background: var(--bg);
   color: var(--text);
-  padding: 20px;
+  padding: 1.25rem;
   box-shadow: 0 10px 40px #162d2620;
 }
 .settings {
   position: absolute;
   right: 30px;
-  top: 58px;
+  top: calc(100% - 4px);
 }
 .settings input {
   display: block;
-  margin: 14px 0;
+  margin: 0.875rem 0;
 }
 .shade,
 .cover {
@@ -410,6 +434,7 @@ dialog,
   overflow: auto;
 }
 .modal input {
+  min-width: 0;
   flex: 1;
   outline: none;
 }
@@ -417,7 +442,7 @@ dialog,
 .result {
   display: block;
   border-bottom: 1px solid var(--rule);
-  padding: 12px 0;
+  padding: 0.75rem 0;
   overflow-wrap: anywhere;
 }
 .modal .line {
@@ -426,14 +451,14 @@ dialog,
 }
 .reader {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 185px;
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) clamp(180px, 12vw, 15rem);
+  gap: clamp(18px, 1.5vw, 2rem);
   overflow-wrap: anywhere;
 }
 @media screen and (min-width: 801px) {
-  main:has(> .reader) {
-    max-width: 1640px;
-    padding-inline: clamp(16px, 2%, 32px);
+  .shell:has(main > .reader) {
+    --content-max: 108rem;
+    --gutter: clamp(16px, 2vw, 3rem);
   }
   .reader:has(> aside > .outline:only-child) {
     grid-template-columns: minmax(0, 1fr);
@@ -444,21 +469,21 @@ dialog,
 }
 .line h1 {
   margin-right: auto;
-  font-size: 27px;
+  font-size: 1.6875rem;
 }
 .reader nav {
   display: flex;
 }
 aside {
   position: sticky;
-  top: 100px;
-  max-height: 75vh;
+  top: calc(var(--bar) + 20px);
+  max-height: calc(100dvh - var(--bar) - 40px);
   overflow: auto;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 aside button {
   text-align: left;
-  margin: 11px 0;
+  margin: 0.6875rem 0;
   color: var(--mid);
 }
 article {
@@ -485,7 +510,7 @@ article table,
 .katex-display {
   display: block;
   overflow: auto;
-  padding: 12px;
+  padding: 0.75rem;
 }
 article pre,
 article code,
@@ -495,7 +520,7 @@ blockquote {
 }
 blockquote {
   border-left: 4px solid var(--green);
-  margin: 15px 0;
+  margin: 0.9375rem 0;
   padding: 1px 18px;
 }
 .callout {
@@ -511,15 +536,15 @@ th {
   position: fixed;
   right: 4vw;
   bottom: 4vh;
-  max-width: 360px;
-  font-size: 14px;
+  max-width: min(360px, 92vw);
+  font-size: 0.875rem;
   z-index: 4;
   pointer-events: none;
 }
 a:hover > .preview {
   display: block;
 }
-@media (min-width: 801px) {
+@media (width > 960px) {
   .collapsed .side {
     display: none;
   }
@@ -527,10 +552,12 @@ a:hover > .preview {
     margin: 0;
   }
 }
-@media (max-width: 1150px) {
+@container content (width < 750px) {
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+@container content (width < 900px) {
   .reader {
     display: flex;
     flex-direction: column-reverse;
@@ -542,16 +569,24 @@ a:hover > .preview {
   }
   aside {
     position: static;
-    max-height: 36px;
+    max-height: none;
+    overflow: visible;
+  }
+  aside:not(.expanded) button:not(.outline) {
+    display: none;
   }
   aside.expanded {
-    max-height: 250px;
+    overflow: auto;
+    max-height: min(250px, 40dvh);
   }
   aside .outline:after {
     content: " ⌄";
   }
 }
-@media (max-width: 800px) {
+@media (width <= 960px) {
+  :root {
+    --width: min(284px, 85vw);
+  }
   .side {
     display: none;
   }
@@ -564,11 +599,19 @@ a:hover > .preview {
   .cover {
     z-index: 4;
   }
+}
+@media (max-width: 800px) {
+  :root {
+    --bar: 58px;
+    --gutter: 4vw;
+  }
+
   main {
     padding: 20px 4%;
   }
   .modal {
-    margin: 7vh 10px;
+    margin: 7vh auto;
+    width: calc(100% - 20px);
   }
   header {
     height: 58px;
@@ -582,7 +625,7 @@ a:hover > .preview {
     background: none;
     gap: 0;
   }
-  kbd {
+  .search kbd {
     display: none;
   }
   .hero {
@@ -677,5 +720,139 @@ html:has(.reader) {
   }
   .hero div {
     font-size: 7px;
+  }
+}
+
+/* Keep the folder tree usable on scaled laptops and in landscape. */
+@media screen and (max-height: 720px) {
+  .side nav a {
+    padding-block: 6px;
+    margin-bottom: 1px;
+  }
+  .tree :is(button, a) {
+    padding-block: 6px;
+  }
+  .brand img {
+    width: 32px;
+    height: 32px;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .row {
+    padding-block: 11px;
+  }
+}
+@media screen and (max-height: 600px) {
+  .side nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .side nav a {
+    gap: 6px;
+    padding: 7px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .side nav svg {
+    width: 17px;
+  }
+  .treehead {
+    margin-block: 6px 3px;
+  }
+}
+@media screen and (max-height: 400px) {
+  .side {
+    overflow-y: auto;
+  }
+  .side .tree {
+    flex: none;
+    overflow: visible;
+  }
+}
+@media screen {
+  :is(.tree, aside, .modal, article pre, article table, .katex-display) {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--soft) 56%, transparent)
+      transparent;
+  }
+  :is(.tree, aside, .modal) {
+    scrollbar-gutter: stable;
+  }
+  .tree small,
+  header button {
+    flex: none;
+  }
+  .reader .line a {
+    display: flex;
+  }
+  .reader nav {
+    flex-wrap: wrap;
+  }
+  .reader aside button {
+    line-height: 1.5;
+    padding-right: 0.35em;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  article code,
+  article pre {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+  .cards strong {
+    white-space: normal;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .cards small {
+    margin-top: 3px;
+  }
+}
+@container content (750px <= width < 875px) {
+  .cards a {
+    padding-inline: 12px;
+    gap: 9px;
+  }
+  .cards i {
+    width: 38px;
+    height: 38px;
+  }
+  .cards strong {
+    font-size: 15px;
+  }
+}
+@container content (width < 475px) {
+  .cards strong {
+    font-size: 14px;
+  }
+  .cards a {
+    padding: 12px 9px;
+    gap: 7px;
+  }
+  .cards a > svg {
+    display: none;
+  }
+  .cards i {
+    width: 32px;
+    height: 32px;
+  }
+}
+@media (max-width: 360px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+  .cards div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: space-between;
+  }
+  .cards small {
+    flex: none;
+    margin: 0;
+  }
+  .cards a {
+    padding-block: 8px;
   }
 }

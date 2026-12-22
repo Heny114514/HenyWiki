@@ -52,6 +52,10 @@ import { prepare, type Page } from "./document";
 import "./style.css";
 import "./phycat.css";
 import "./motion.css";
+const searchShortcut = /Mac|iPhone|iPad|iPod/.test(navigator.platform)
+  ? "⌘ K"
+  : "Ctrl + K";
+const drawerLayout = matchMedia("(width <= 960px)");
 const Reader = lazy(() => import("./Reader")),
   Graph = lazy(() => import("./Graph"));
 function stored<T>(key: string, initial: T) {
@@ -160,7 +164,7 @@ function Tree({
     const expanded = open.includes(p);
     return (
       <div key={p}>
-        <button onClick={() => toggle(p)} aria-expanded={expanded}>
+        <button onClick={() => toggle(p)} aria-expanded={expanded} title={name}>
           <ChevronRight />
           {expanded ? <FolderOpen /> : <Folder />}
           <span>{name}</span>
@@ -319,10 +323,13 @@ function App() {
         drawer(false);
       }
     }
+    const closeDrawer = () => drawer(false);
+    drawerLayout.addEventListener("change", closeDrawer);
     window.history.scrollRestoration = "manual";
     window.addEventListener("hashchange", go);
     window.addEventListener("keydown", key);
     return () => {
+      drawerLayout.removeEventListener("change", closeDrawer);
       window.removeEventListener("hashchange", go);
       window.removeEventListener("keydown", key);
     };
@@ -380,7 +387,7 @@ function App() {
         {groups.slice(0, all ? undefined : 6).map((g, i) => {
           const Icon = icons[i % 6];
           return (
-            <a key={g} href={"#/category/" + uri(g)}>
+            <a key={g} title={g} href={"#/category/" + uri(g)}>
               <i className={"c" + (i % 6)}>
                 <Icon />
               </i>
@@ -400,8 +407,8 @@ function App() {
       className={(collapsed ? "collapsed " : "") + (mobile ? "mobile" : "")}
       style={
         {
-          "--size": font + "px",
-          "--face": serif ? "serif" : "inherit",
+          "--size": font / 16 + "rem",
+          "--face": serif ? "var(--serif)" : "var(--sans)",
         } as React.CSSProperties
       }
     >
@@ -455,9 +462,7 @@ function App() {
           <button
             title="切换目录"
             onClick={() =>
-              matchMedia("(max-width:800px)").matches
-                ? drawer(true)
-                : collapse(!collapsed)
+              drawerLayout.matches ? drawer(true) : collapse(!collapsed)
             }
           >
             {mobile ? <Menu /> : <PanelLeft />}
@@ -470,9 +475,13 @@ function App() {
             )}
             {title}
           </span>
-          <button className="search" onClick={() => show(true)}>
+          <button
+            aria-label="搜索笔记"
+            className="search"
+            onClick={() => show(true)}
+          >
             <Search />
-            搜索笔记…<kbd>⌘ K</kbd>
+            搜索笔记…<kbd>{searchShortcut}</kbd>
           </button>
           <button title="排版设置" onClick={() => prefs(!settings)}>
             <Type />
@@ -482,7 +491,7 @@ function App() {
           </button>
           {settings && (
             <section className="settings">
-              字号 {font}
+              基础字号 {font}
               <input
                 type="range"
                 min="14"
