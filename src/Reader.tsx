@@ -1,5 +1,10 @@
 import { useEffect, useState, useRef, useLayoutEffect, useMemo } from "react";
 import Markdown from "react-markdown";
+import raw from "rehype-raw";
+import sanitize from "rehype-sanitize";
+import highlight from "rehype-highlight";
+import breaks from "remark-breaks";
+import { obsidian, schema, tableMath } from "./obsidian";
 import math from "remark-math";
 import gfm from "remark-gfm";
 import katex from "rehype-katex";
@@ -9,13 +14,27 @@ import { lookup, wikiLinks, type Page } from "./document";
 import { Star, Network } from "lucide-react";
 
 let serial = 0;
-function Diagram({ code }: { code: string }) {
+function Diagram({ code, dark }: { code: string; dark: boolean }) {
   const [url, set] = useState("");
   useEffect(() => {
     let active = true;
     import("mermaid")
       .then(async ({ default: m }) => {
+        const styles = getComputedStyle(document.documentElement);
+        const color = (name: string) =>
+          styles.getPropertyValue("--" + name).trim();
         m.initialize({
+          theme: "base",
+          themeVariables: {
+            darkMode: dark,
+            primaryColor: dark ? "#0f222b" : "#eefafa",
+            primaryTextColor: color("text-color"),
+            primaryBorderColor: color("accent"),
+            lineColor: color("text-color-secondary"),
+            clusterBkg: dark ? "#122033" : "#f7efff",
+            clusterBorder: color("secondary-color"),
+            background: color("bg-color"),
+          },
           securityLevel: "strict",
           startOnLoad: false,
           suppressErrorRendering: true,
@@ -28,7 +47,7 @@ function Diagram({ code }: { code: string }) {
     return () => {
       active = false;
     };
-  }, [code]);
+  }, [code, dark]);
   return url === "error" ? (
     <code>{code}</code>
   ) : url ? (
@@ -133,12 +152,14 @@ export default function Reader({
   w,
   page,
   heading,
+  dark,
   favorite,
   toggle,
 }: {
   w: Wiki;
   page: Page;
   heading: string;
+  dark: boolean;
   favorite: boolean;
   toggle: () => void;
 }) {
@@ -196,9 +217,12 @@ export default function Reader({
     }
     return (
       <Markdown
-        skipHtml
-        remarkPlugins={[math, gfm, wikiLinks]}
+        remarkPlugins={[math, gfm, wikiLinks, obsidian, breaks]}
         rehypePlugins={[
+          raw,
+          [sanitize, schema],
+          tableMath,
+          [highlight, { plainText: ["mermaid", "math"] }],
           [katex, { globalGroup: true, macros: {}, maxSize: 50, trust: false }],
         ]}
         components={{
@@ -206,7 +230,7 @@ export default function Reader({
           img: ({ src, alt }) => link(String(src), alt || "图片"),
           code: ({ className, children }) =>
             className === "language-mermaid" ? (
-              <Diagram code={String(children)} />
+              <Diagram dark={dark} code={String(children)} />
             ) : (
               <code className={className}>{children}</code>
             ),
@@ -215,11 +239,11 @@ export default function Reader({
         {text}
       </Markdown>
     );
-  }, [w, page]);
+  }, [w, page, dark]);
   const previous = useRef("");
   useLayoutEffect(() => {
     const heads = Array.from(
-      ref.current!.querySelectorAll<HTMLElement>("h1,h2,h3,h4"),
+      ref.current!.querySelectorAll<HTMLElement>("h1,h2,h3,h4,h5,h6"),
     );
     set(heads);
     const key = "scroll:" + path;
@@ -257,7 +281,7 @@ export default function Reader({
       clearTimeout(timer);
       window.removeEventListener("scroll", record);
     };
-  }, [page, heading]);
+  }, [page, heading, dark]);
   const series = w.tree
     .filter(
       (e) =>

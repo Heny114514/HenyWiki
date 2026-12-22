@@ -1,5 +1,13 @@
 import { createRoot } from "react-dom/client";
-import { lazy, Suspense, useState, useEffect, useRef, useMemo } from "react";
+import {
+  lazy,
+  Suspense,
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useMemo,
+} from "react";
 import {
   BookOpen,
   House,
@@ -42,6 +50,7 @@ import {
 } from "./data";
 import { prepare, type Page } from "./document";
 import "./style.css";
+import "./phycat.css";
 const Reader = lazy(() => import("./Reader")),
   Graph = lazy(() => import("./Graph"));
 function stored<T>(key: string, initial: T) {
@@ -251,7 +260,7 @@ function App() {
     [dark, theme] = stored("dark", false),
     [stars, fav] = stored<string[]>("stars", []),
     [history, record] = stored<string[]>("history", []),
-    [font, size] = stored("font", 17),
+    [font, size] = stored("font", 16),
     [serif, face] = stored("serif", false);
   const [mobile, drawer] = useState(false),
     [collapsed, collapse] = useState(false),
@@ -284,7 +293,7 @@ function App() {
         : kind === "all"
           ? "全部分类"
           : nav.find((n) => n[0] === kind)?.[1];
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
   useEffect(() => {
@@ -503,6 +512,7 @@ function App() {
                     w,
                     page,
                     heading,
+                    dark,
                     favorite: stars.includes(path),
                     toggle: () => fav(toggle(stars, path)),
                   }}

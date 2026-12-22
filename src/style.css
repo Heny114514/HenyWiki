@@ -1,24 +1,8 @@
 :root {
-  --bg: #fff;
-  --side: #f7f9f7;
-  --text: #202f2a;
-  --mid: #53625e;
-  --soft: #788580;
-  --rule: #e5eae6;
-  --green: #257657;
-  --hover: #e2efe7;
   --width: 254px;
 }
 .dark {
   color-scheme: dark;
-  --bg: #17201f;
-  --side: #121b19;
-  --text: #ecf2ed;
-  --mid: #c2cec6;
-  --soft: #a5b7af;
-  --rule: #30413c;
-  --green: #83d7ad;
-  --hover: #243f33;
 }
 * {
   box-sizing: border-box;
@@ -470,15 +454,9 @@ aside button {
 article {
   font-size: var(--size);
   font-family: var(--face);
-  line-height: 1.9;
 }
 article * {
   scroll-margin-top: 80px;
-}
-article h2,
-article h2 a {
-  display: block;
-  font-size: 1.35em;
 }
 article strong {
   white-space: normal;

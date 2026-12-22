@@ -43,21 +43,6 @@ export function wikiLinks() {
       if (node.data?.hChildren)
         node.data.hChildren = [{ type: "text", value: node.value }];
     });
-    visit(tree, "blockquote", (b) => {
-      const first = b.children[0];
-      if (first?.type !== "paragraph") return;
-      const t = first.children[0];
-      if (t?.type !== "text") return;
-      const m = t.value.match(/^\[!([\w-]+)\][+-]? *(.*)/);
-      if (m) {
-        b.data = { hProperties: { className: ["callout"] } } as typeof b.data;
-        t.value = t.value.slice(m[0].length).trimStart();
-        first.children.unshift(
-          { type: "strong", children: [{ type: "text", value: m[2] || m[1] }] },
-          { type: "break" },
-        );
-      }
-    });
   };
 }
 export function lookup(w: Wiki, path: string, url: string) {
