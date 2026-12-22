@@ -34,15 +34,6 @@ export function wikiLinks() {
         return i + out.length;
       }
     });
-    // Obsidian notes sometimes redeclare commands already defined by KaTeX.
-    visit(tree, "math", (node) => {
-      node.value = node.value.replace(
-        /\\newcommand(?=\s*\{\\oiint\})/g,
-        "\\providecommand",
-      );
-      if (node.data?.hChildren)
-        node.data.hChildren = [{ type: "text", value: node.value }];
-    });
   };
 }
 export function lookup(w: Wiki, path: string, url: string) {

@@ -108,6 +108,18 @@ export function obsidian() {
         children: [{ type: "text", value }],
       }),
     ]);
+    // Preserve remark-math's pre > code.language-math wrapper for rehype-katex.
+    visit(tree, "math", (node) => {
+      const code = node.data?.hChildren?.[0];
+      if (code?.type !== "element" || code.tagName !== "code") return;
+      const text = code.children[0];
+      if (text?.type !== "text") return;
+      // KaTeX already provides these two commands used in the physics notes.
+      text.value = text.value.replace(
+        /\\newcommand(?=\s*\{\\(?:oiint|parallel)\})/g,
+        "\\providecommand",
+      );
+    });
     // A single-line $$...$$ in Obsidian uses display math too.
     visit(tree, "inlineMath", (node) => {
       const start = node.position?.start.offset;
@@ -155,4 +167,30 @@ export function tableMath() {
       });
     });
   };
+}
+
+// remark-math treats text on the opening fence as metadata and requires a
+// standalone closing fence. Obsidian allows TeX beside either delimiter.
+export function normalizeMathBlocks(source: string) {
+  const lines = source.split("\n");
+  let fence = "";
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (fence) {
+      const end = line.trim();
+      if (end.startsWith(fence) && [...end].every((c) => c === fence[0]))
+        fence = "";
+      continue;
+    }
+    fence = line.match(/^ {0,3}(`{3,}|~{3,})/)?.[1] ?? "";
+    if (!/^\$\$[^$]*$/.test(line)) continue;
+    let j = i + 1;
+    while (j < lines.length && !/\$|^ {0,3}(`{3,}|~{3,})/.test(lines[j])) j++;
+    if (j >= lines.length || !/^[^$]*\$\$\s*$/.test(lines[j])) continue;
+    if (line.slice(2).trim()) lines[i] = "$$\n" + line.slice(2);
+    const last = lines[j].trimEnd().slice(0, -2);
+    if (last.trim()) lines[j] = last + "\n$$";
+    i = j;
+  }
+  return lines.join("\n");
 }

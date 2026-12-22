@@ -4,7 +4,7 @@ import raw from "rehype-raw";
 import sanitize from "rehype-sanitize";
 import highlight from "rehype-highlight";
 import breaks from "remark-breaks";
-import { obsidian, schema, tableMath } from "./obsidian";
+import { normalizeMathBlocks, obsidian, schema, tableMath } from "./obsidian";
 import math from "remark-math";
 import gfm from "remark-gfm";
 import katex from "rehype-katex";
@@ -201,7 +201,7 @@ export default function Reader({
             ),
         }}
       >
-        {text}
+        {normalizeMathBlocks(text)}
       </Markdown>
     );
   }, [w, page, dark]);
