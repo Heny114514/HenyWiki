@@ -531,7 +531,7 @@ function App() {
                 "加载正文…"
               )
             ) : kind === "graph" ? (
-              <Graph key={w.indexSha + path} w={w} path={path} />
+              <Graph dark={dark} key={w.indexSha + path} w={w} path={path} />
             ) : kind === "all" ? (
               <>
                 <h2>全部分类</h2>

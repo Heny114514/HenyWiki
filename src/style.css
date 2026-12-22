@@ -57,7 +57,7 @@ h2 a {
 }
 button:hover,
 a:hover {
-  color: var(--green);
+  color: var(--link);
 }
 svg {
   width: 1.1875rem;
@@ -114,7 +114,7 @@ nav a:hover,
 .tree button:hover,
 .tree a:hover {
   background: var(--hover);
-  color: var(--green);
+  color: var(--link);
 }
 .active {
   font-weight: 600;
@@ -162,10 +162,6 @@ h2 a svg,
 .tree button svg:first-child {
   width: 0.8125rem;
 }
-.tree button svg:nth-child(2) {
-  color: #739784;
-  fill: #91b49f22;
-}
 small,
 time {
   font-size: 0.8125rem;
@@ -196,10 +192,10 @@ time {
   margin: 0 0 0 auto;
 }
 .sync em.ok {
-  background: #45a77d;
+  background: var(--nav-c-green);
 }
 .sync em {
-  background: #dca356;
+  background: var(--nav-c-orange);
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -252,14 +248,14 @@ main {
 }
 .hero {
   border-radius: 18px;
-  background: linear-gradient(135deg, #dfe8f7, #fff1d9 38%);
+  background: linear-gradient(135deg, #f6d6cd, #ffedcf 38%);
   container-type: inline-size;
   padding: clamp(24px, 4.5vh, 3rem) 4%;
   min-height: 16cqw;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  color: #382737;
+  color: #54272c;
   overflow: hidden;
   position: relative;
   isolation: isolate;
@@ -276,7 +272,7 @@ main {
   font-size: 0.6875rem;
   letter-spacing: 2.3px;
   font-weight: 600;
-  color: #695265;
+  color: #804239;
 }
 .hero h1 {
   font-size: clamp(30px, 4.4cqw, 2.875rem);
@@ -287,7 +283,7 @@ main {
 }
 .hero p {
   font-size: 0.875rem;
-  color: #5d4959;
+  color: #694139;
   margin: 0;
   gap: 7px;
 }
@@ -296,11 +292,11 @@ main {
 }
 
 .dark .hero {
-  background: linear-gradient(120deg, #202034, #492f3e 40%);
-  color: #fff5ea;
+  background: linear-gradient(120deg, #302432, #642d39 40%);
+  color: #fff1de;
 }
 .dark .hero :is(div, p) {
-  color: #f3dcdf;
+  color: #ffddce;
 }
 
 h2 {
@@ -313,7 +309,7 @@ h2 svg,
 article a,
 .reader > a,
 .reader .line a {
-  color: var(--green);
+  color: var(--link);
 }
 h2 svg {
   width: 1.3125rem;
@@ -338,9 +334,9 @@ h2 a {
   gap: 0.8125rem;
 }
 .cards a:hover {
-  border-color: #95b9a5;
+  border-color: var(--accent);
   transform: translateY(-2px);
-  box-shadow: 0 6px 15px #214b3010;
+  box-shadow: 0 6px 15px #6e202b18;
 }
 .cards div {
   min-width: 0;
@@ -355,29 +351,26 @@ h2 a {
   font-size: 1rem;
   font-weight: 600;
 }
+.cards i {
+  background: color-mix(in srgb, currentColor 12%, var(--bg));
+}
 .c0 {
-  background: #e3f3eb;
-  color: #28805d;
+  color: var(--nav-c-pink);
 }
 .c1 {
-  background: #e6effc;
-  color: #426eac;
+  color: var(--nav-c-orange);
 }
 .c2 {
-  background: #f1eafb;
-  color: #8662b5;
+  color: var(--nav-c-green);
 }
 .c3 {
-  background: #fcf0dd;
-  color: #b17832;
+  color: var(--nav-c-blue);
 }
 .c4 {
-  background: #fce9e6;
-  color: #bb6354;
+  color: var(--nav-c-red);
 }
 .c5 {
-  background: #def2f3;
-  color: #308489;
+  color: var(--nav-c-purple);
 }
 .row {
   border-bottom: 1px solid var(--rule);
@@ -409,7 +402,7 @@ dialog,
   background: var(--bg);
   color: var(--text);
   padding: 1.25rem;
-  box-shadow: 0 10px 40px #162d2620;
+  box-shadow: 0 10px 40px #38151f26;
 }
 .settings {
   position: absolute;
@@ -424,7 +417,7 @@ dialog,
 .cover {
   position: fixed;
   inset: 0;
-  background: #10211e55;
+  background: #24141d66;
   z-index: 8;
 }
 .modal {
@@ -520,7 +513,7 @@ blockquote {
   border-radius: 6px;
 }
 blockquote {
-  border-left: 4px solid var(--green);
+  border-left: 4px solid var(--link);
   margin: 0.9375rem 0;
   padding: 1px 18px;
 }

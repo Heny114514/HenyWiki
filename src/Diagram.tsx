@@ -20,11 +20,11 @@ export default function Diagram({
           themeVariables: {
             darkMode: dark,
             fontSize: baseFont + "px",
-            primaryColor: dark ? "#0f222b" : "#eefafa",
+            primaryColor: dark ? "#482932" : "#ffe4df",
             primaryTextColor: color("text-color"),
             primaryBorderColor: color("accent"),
             lineColor: color("text-color-secondary"),
-            clusterBkg: dark ? "#122033" : "#f7efff",
+            clusterBkg: dark ? "#332934" : "#fff3df",
             clusterBorder: color("secondary-color"),
             background: color("bg-color"),
           },

@@ -66,7 +66,7 @@ try {
       .locator(sel)
       .first()
       .evaluate((e, k) => getComputedStyle(e)[k], prop);
-  assert.equal(await css("article h1", "color"), "rgb(127, 188, 179)");
+  assert.equal(await css("article h1", "color"), "rgb(152, 36, 60)");
   assert.equal(await p.locator("article mark").innerText(), "重点");
   assert.equal(await p.locator("article br").count(), 2);
   assert.equal(await p.locator("article .katex").count(), 3);
@@ -121,9 +121,10 @@ try {
   assert.equal(await p.locator(".callout-warning[open]").count(), 1);
   await p.click('button[title="切换主题"]');
   await p.waitForSelector("html.dark");
+  await p.waitForTimeout(440);
   assert.equal(
     await css(".callout-example .callout-title", "color"),
-    "rgb(255, 125, 199)",
+    "rgb(229, 174, 211)",
   );
   await p.screenshot({ path: "/tmp/phycat-dark.png" });
   await p.emulateMedia({ media: "print" });

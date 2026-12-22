@@ -5,11 +5,11 @@
   --bg: var(--bg-color);
   --text: var(--text-color);
   --mid: var(--text-color-secondary);
-  --soft: color-mix(in srgb, var(--text) 65%, var(--bg));
-  --side: color-mix(in srgb, var(--bg) 90%, var(--primary-color));
+  --soft: color-mix(in srgb, var(--text) 73%, var(--bg));
+  --side: color-mix(in srgb, var(--bg) 93%, var(--secondary-color));
   --rule: color-mix(in srgb, var(--primary-color) 18%, var(--bg));
-  --hover: color-mix(in srgb, var(--primary-color) 16%, transparent);
-  --green: color-mix(in srgb, var(--primary-color) 65%, var(--text));
+  --hover: color-mix(in srgb, var(--primary-color) 11%, transparent);
+  --link: color-mix(in srgb, var(--primary-color) 65%, var(--text));
 }
 ::selection {
   background: var(--select-text-bg-color);
@@ -52,7 +52,7 @@
   box-shadow: 0 3px 18px #2413250d;
 }
 .dark .reader > div:first-child {
-  background: #14161f;
+  background: #26212a;
 }
 article {
   line-height: 2.2;
@@ -145,9 +145,6 @@ article h6::before {
   height: 3px;
 }
 article strong {
-  color: #e91e63;
-}
-.dark article strong {
   color: var(--primary-color);
 }
 article em {
@@ -263,7 +260,7 @@ article .callout {
   line-height: 1.7;
 }
 .callout :is(.callout-title, summary) {
-  color: var(--tone, var(--green));
+  color: var(--tone, var(--link));
   font-weight: bold;
   margin: 0;
 }

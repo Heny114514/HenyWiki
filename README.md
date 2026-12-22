@@ -18,7 +18,7 @@
 
 ## Obsidian 阅读与打印
 
-阅读页依据 Phycat 0.3.7 和 Style Settings 适配。配色保存在 src/palette.css，排版与打印规则在 src/phycat.css。更改本地配色后，可运行 `node sync-theme.mjs "/path/to/vault/.obsidian"` 重新生成颜色文件。脚本只导出列出的颜色值。部署不依赖本地 Vault，也不会自动同步主题配置。
+阅读页依据 Phycat 0.3.7 和 Style Settings 适配。白井黑子主题的明暗配色保存在 src/palette.css，排版与打印规则在 src/phycat.css。如需用本地 Phycat 配色覆盖白井黑子主题，可运行 `node sync-theme.mjs "/path/to/vault/.obsidian"` 重新生成颜色文件。脚本只导出列出的颜色值。部署不依赖本地 Vault，也不会自动同步主题配置。
 
 支持六级标题、换行、标记高亮、可折叠 Callout、合并单元格、代码着色和表格内行内公式。公式继续由 KaTeX 渲染。浏览器打印使用 A4 纵向、10 mm 边距和 81% 内容缩放。打印对话框建议保留 100% 缩放，关闭浏览器自带页眉页脚。支持页边距盒的浏览器会显示页码。答题区只在打印时显示，四档原始高度为 25、45、70、105 mm。
 

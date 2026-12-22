@@ -2,11 +2,29 @@ import Graph from "react-force-graph-2d";
 import { useState, useEffect, useRef } from "react";
 import { index, route, type Wiki } from "./data";
 type Edge = { source: string; target: string };
-export default function Network({ w, path }: { w: Wiki; path: string }) {
+const groupsPalette = ["orange", "green", "blue", "purple", "cyan", "pink"];
+export default function Network({
+  w,
+  path,
+  dark,
+}: {
+  w: Wiki;
+  path: string;
+  dark: boolean;
+}) {
+  const [colors, setColors] = useState<string[]>([]);
+  useEffect(() => {
+    const styles = getComputedStyle(document.documentElement);
+    const color = (name: string) => styles.getPropertyValue(name).trim();
+    setColors([
+      color("--accent"),
+      ...groupsPalette.map((name) => color("--nav-c-" + name)),
+    ]);
+  }, [dark]);
   const ref = useRef<HTMLDivElement>(null);
   const [size, resize] = useState(0),
     [data, set] = useState<{
-      nodes: { id: string; name: string; color: string }[];
+      nodes: { id: string; name: string; group: number }[];
       links: Edge[];
     }>(),
     [failed, fail] = useState(false);
@@ -29,12 +47,10 @@ export default function Network({ w, path }: { w: Wiki; path: string }) {
           .map((id) => ({
             id,
             name: w.tree.find((e) => e.path === id)?.title || id,
-            color:
+            group:
               id === path
-                ? "#df8146"
-                : "hsl(" +
-                  ((groups.indexOf(id.split("/")[0]) * 71 + 155) % 360) +
-                  " 45% 48%)",
+                ? 0
+                : 1 + (groups.indexOf(id.split("/")[0]) % groupsPalette.length),
           }));
         if (active) set({ nodes, links });
       })
@@ -58,7 +74,8 @@ export default function Network({ w, path }: { w: Wiki; path: string }) {
             width={size}
             height={560}
             graphData={data}
-            linkColor={() => "#92a89d99"}
+            nodeColor={(n) => colors[n.group]}
+            linkColor={() => (dark ? "#d4ada77a" : "#98645d88")}
             nodeLabel={() => ""}
             nodeCanvasObjectMode={() => "after"}
             nodeCanvasObject={(n, c, k) => {

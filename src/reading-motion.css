@@ -215,7 +215,7 @@
     color: var(--ink);
   }
   article del:hover {
-    text-decoration-color: #ff5555;
+    text-decoration-color: var(--nav-c-red);
   }
   article mark {
     background: linear-gradient(to top, var(--halo), transparent) bottom/100%
@@ -226,7 +226,7 @@
   }
   article :not(pre) > code:hover {
     background: var(--accent);
-    color: #161822;
+    color: var(--bg);
     box-shadow: 0 0 12px var(--halo);
   }
   article pre:hover,
@@ -386,7 +386,7 @@
     }
     article img[src^="blob:"]:not(dialog img):hover {
       scale: 1.012;
-      box-shadow: 0 5px 18px #16182226;
+      box-shadow: 0 5px 18px #38151f26;
     }
   }
 }
