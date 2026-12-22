@@ -35,6 +35,8 @@ try {
       body: [
         "# 一、静电场与电势",
         "## 电场强度",
+        "- **系统功能调用（程序接口）**：面向程序员，以**系统函数和系统调用（System Call）**的形式提供。",
+        "以**（程序接口）**为例，代码 `**（程序接口）**` 保持原样。",
         "**电场强度** 是描述电场的物理量。==重点==\n下一行<br>换行",
         "> [!example] 例题 **一**\n> 已知 $F=qE$，求电场强度。",
         "> [!warning]- 注意\n> 这是提示。",
@@ -67,6 +69,18 @@ try {
       .first()
       .evaluate((e, k) => getComputedStyle(e)[k], prop);
   assert.equal(await css("article h1", "color"), "rgb(152, 36, 60)");
+  assert.deepEqual(await p.locator("article li strong").allTextContents(), [
+    "系统功能调用（程序接口）",
+    "系统函数和系统调用（System Call）",
+  ]);
+  assert.equal(
+    await p.locator("article p:has(code) strong").innerText(),
+    "（程序接口）",
+  );
+  assert.equal(
+    await p.locator("article p code").innerText(),
+    "**（程序接口）**",
+  );
   assert.equal(await p.locator("article mark").innerText(), "重点");
   assert.equal(await p.locator("article br").count(), 2);
   assert.equal(await p.locator("article .katex").count(), 3);

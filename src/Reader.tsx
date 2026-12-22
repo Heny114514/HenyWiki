@@ -7,6 +7,7 @@ import breaks from "remark-breaks";
 import { normalizeMathBlocks, obsidian, schema, tableMath } from "./obsidian";
 import math from "remark-math";
 import gfm from "remark-gfm";
+import cjk from "remark-cjk-friendly";
 import katex from "rehype-katex";
 import "katex/dist/katex.min.css";
 import "./reading-motion.css";
@@ -182,7 +183,7 @@ export default function Reader({
     }
     return (
       <Markdown
-        remarkPlugins={[math, gfm, wikiLinks, obsidian, breaks]}
+        remarkPlugins={[math, gfm, cjk, wikiLinks, obsidian, breaks]}
         rehypePlugins={[
           raw,
           [sanitize, schema],
