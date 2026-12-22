@@ -14,9 +14,6 @@
 ::selection {
   background: var(--select-text-bg-color);
 }
-.brand i {
-  background: var(--green);
-}
 .tree > div:nth-child(7n + 1) {
   --folder: var(--nav-c-pink);
 }

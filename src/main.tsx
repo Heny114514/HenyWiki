@@ -1,3 +1,4 @@
+import avatar from "./avatar.png";
 import { createRoot } from "react-dom/client";
 import {
   lazy,
@@ -407,9 +408,7 @@ function App() {
       {mobile && <div className="cover" onClick={() => drawer(false)} />}
       <section className="side">
         <a className="brand" href="#/">
-          <i>
-            <BookOpen />
-          </i>
+          <img src={avatar} alt="" width="36" height="36" />
           Heny Wiki
         </a>
         <nav>

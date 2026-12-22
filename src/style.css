@@ -82,11 +82,7 @@ i {
   border-radius: 12px;
   flex: none;
 }
-.brand i {
-  background: #24694f;
-  color: white;
-  width: 35px;
-  height: 35px;
+.brand img {
   border-radius: 10px;
 }
 i svg {
@@ -236,9 +232,10 @@ main {
 }
 .hero {
   border-radius: 18px;
-  background: #eaf2e9 url(./land.svg) right bottom/auto 100% no-repeat;
+  background: linear-gradient(135deg, #dfe8f7, #fff1d9 38%);
+  container-type: inline-size;
   padding: 42px 4%;
-  color: #1c4537;
+  color: #382737;
   overflow: hidden;
   position: relative;
   isolation: isolate;
@@ -246,20 +243,16 @@ main {
 .hero:before {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    #eaf2e9 0%,
-    #eaf2e9ee 24%,
-    transparent 62%
-  );
+  inset: 0 0 0 22%;
+  background: url(./banner.webp) center 43% / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 28%);
   z-index: -1;
 }
 .hero div {
   font-size: 11px;
   letter-spacing: 2.3px;
   font-weight: 600;
-  color: #517866;
+  color: #695265;
 }
 .hero h1 {
   font-size: clamp(30px, 3.1vw, 46px);
@@ -270,16 +263,22 @@ main {
 }
 .hero p {
   font-size: 14px;
-  color: #416855;
+  color: #5d4959;
   margin: 0;
   gap: 7px;
 }
 .hero svg {
   width: 17px;
 }
+
 .dark .hero {
-  filter: brightness(0.8);
+  background: linear-gradient(120deg, #202034, #492f3e 40%);
+  color: #fff5ea;
 }
+.dark .hero :is(div, p) {
+  color: #f3dcdf;
+}
+
 h2 {
   font-size: 20px;
   margin: 32px 0 16px;
@@ -582,14 +581,6 @@ a:hover > .preview {
     font-size: 9px;
     letter-spacing: 1px;
   }
-  .hero:before {
-    background: linear-gradient(
-      90deg,
-      #eaf2e9 5%,
-      #eaf2e9dd 36%,
-      transparent 90%
-    );
-  }
 }
 @media (max-width: 580px) {
   .cards {
@@ -626,9 +617,7 @@ a:hover > .preview {
   .hero p {
     font-size: 12px;
   }
-  .hero {
-    background-size: auto 85%;
-  }
+
   .row {
     font-size: 14px;
     gap: 8px;
@@ -644,4 +633,38 @@ aside .outline {
 }
 html:has(.reader) {
   overflow-anchor: none;
+}
+
+@container (max-width: 630px) {
+  .hero div {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+  .hero:before {
+    left: 38%;
+    background-position: 20% 43%;
+  }
+}
+@container (max-width: 400px) {
+  .hero:before {
+    left: 49%;
+    background-position: 15% 43%;
+  }
+  .hero h1 {
+    font-size: clamp(23px, 8cqw, 30px);
+  }
+  .hero div {
+    font-size: 8px;
+    letter-spacing: 0.65px;
+  }
+}
+
+@container (max-width:290px) {
+  .hero p {
+    font-size: 10px;
+    gap: 3px;
+  }
+  .hero div {
+    font-size: 7px;
+  }
 }
