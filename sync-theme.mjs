@@ -44,6 +44,10 @@ for (const mode of ["light", "dark"]) {
       get(prefix + "title-color") +
       ";\n  --tint: " +
       get(prefix + "background") +
+      ";\n  --tint-hover: " +
+      (settings["phycat-colors@@" + prefix + "hover-background@@" + mode]
+        ? get(prefix + "hover-background")
+        : "color-mix(in srgb, var(--tone) 10%, var(--tint))") +
       ";\n}\n";
   }
 }

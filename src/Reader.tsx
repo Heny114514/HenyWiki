@@ -9,6 +9,7 @@ import math from "remark-math";
 import gfm from "remark-gfm";
 import katex from "rehype-katex";
 import "katex/dist/katex.min.css";
+import "./reading-motion.css";
 import { route, index, content, type Entry, type Wiki } from "./data";
 import { lookup, wikiLinks, type Page } from "./document";
 import { Star, Network } from "lucide-react";
@@ -127,21 +128,24 @@ function Preview({
   children: React.ReactNode;
 }) {
   const [text, set] = useState("");
+  function loadPreview() {
+    if (text) return;
+    content(w, e)
+      .then((s) =>
+        set(
+          String(s)
+            .replace(/^---[\s\S]*?\n---/, "")
+            .replace(/%%[\s\S]*?%%|<!--[\s\S]*?-->/g, "")
+            .slice(0, 160),
+        ),
+      )
+      .catch(() => {});
+  }
   return (
     <a
       href={route(e.path, heading)}
-      onMouseEnter={() =>
-        content(w, e)
-          .then((s) =>
-            set(
-              String(s)
-                .replace(/^---[\s\S]*?\n---/, "")
-                .replace(/%%[\s\S]*?%%|<!--[\s\S]*?-->/g, "")
-                .slice(0, 160),
-            ),
-          )
-          .catch(() => {})
-      }
+      onMouseEnter={loadPreview}
+      onFocus={loadPreview}
     >
       {children}
       {text && <span className="preview">{text}</span>}

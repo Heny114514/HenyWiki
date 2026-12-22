@@ -36,62 +36,77 @@
 :root .callout-note {
   --tone: #6c5ce7;
   --tint: rgba(48, 107, 214, 0.1);
+  --tint-hover: rgba(108, 92, 231, 0.15);
 }
 :root .callout-info {
   --tone: #74c0fc;
   --tint: rgba(116, 192, 252, 0.1);
+  --tint-hover: color-mix(in srgb, var(--tone) 10%, var(--tint));
 }
 :root .callout-todo {
   --tone: #50fa7b;
   --tint: rgba(80, 250, 123, 0.1);
+  --tint-hover: color-mix(in srgb, var(--tone) 10%, var(--tint));
 }
 :root .callout-tip {
   --tone: #00b894;
   --tint: rgba(0, 184, 148, 0.1);
+  --tint-hover: rgba(0, 184, 148, 0.15);
 }
 :root .callout-warning {
   --tone: #e17055;
   --tint: rgba(253, 203, 110, 0.15);
+  --tint-hover: rgba(253, 203, 110, 0.2);
 }
 :root .callout-important {
   --tone: #ff7675;
   --tint: rgba(255, 118, 117, 0.12);
+  --tint-hover: rgba(255, 118, 117, 0.18);
 }
 :root .callout-caution {
   --tone: #d63031;
   --tint: rgba(214, 48, 49, 0.08);
+  --tint-hover: rgba(214, 48, 49, 0.12);
 }
 :root .callout-bug {
   --tone: #ff5555;
   --tint: rgba(255, 85, 85, 0.1);
+  --tint-hover: color-mix(in srgb, var(--tone) 10%, var(--tint));
 }
 :root .callout-success {
   --tone: #00b894;
   --tint: rgba(85, 239, 196, 0.15);
+  --tint-hover: rgba(85, 239, 196, 0.25);
 }
 :root .callout-example {
   --tone: #6c5ce7;
   --tint: rgba(162, 155, 254, 0.15);
+  --tint-hover: rgba(162, 155, 254, 0.25);
 }
 :root .callout-quote {
   --tone: #636e72;
   --tint: rgba(178, 190, 195, 0.15);
+  --tint-hover: rgba(178, 190, 195, 0.25);
 }
 :root .callout-danger {
   --tone: #d63031;
   --tint: rgba(214, 48, 49, 0.15);
+  --tint-hover: rgba(214, 48, 49, 0.2);
 }
 :root .callout-failure {
   --tone: #c0392b;
   --tint: rgba(45, 52, 54, 0.05);
+  --tint-hover: rgba(45, 52, 54, 0.1);
 }
 :root .callout-question {
   --tone: #f39c12;
   --tint: rgba(253, 203, 110, 0.15);
+  --tint-hover: rgba(253, 203, 110, 0.25);
 }
 :root .callout-abstract {
   --tone: #00cec9;
   --tint: rgba(129, 236, 236, 0.2);
+  --tint-hover: rgba(129, 236, 236, 0.3);
 }
 :root.dark {
   --accent: #52fcff;
@@ -130,60 +145,75 @@
 :root.dark .callout-note {
   --tone: #c399ff;
   --tint: rgba(195, 153, 255, 0.1);
+  --tint-hover: rgba(195, 153, 255, 0.2);
 }
 :root.dark .callout-info {
   --tone: #6db9f5;
   --tint: rgba(109, 185, 245, 0.1);
+  --tint-hover: color-mix(in srgb, var(--tone) 10%, var(--tint));
 }
 :root.dark .callout-todo {
   --tone: #02d457;
   --tint: rgba(2, 212, 87, 0.1);
+  --tint-hover: color-mix(in srgb, var(--tone) 10%, var(--tint));
 }
 :root.dark .callout-tip {
   --tone: #62c1d4;
   --tint: rgba(98, 193, 212, 0.1);
+  --tint-hover: rgba(98, 193, 212, 0.2);
 }
 :root.dark .callout-warning {
   --tone: #e6a054;
   --tint: rgba(230, 160, 84, 0.1);
+  --tint-hover: rgba(230, 160, 84, 0.2);
 }
 :root.dark .callout-important {
   --tone: #ff8a83;
   --tint: rgba(255, 138, 131, 0.1);
+  --tint-hover: rgba(255, 138, 131, 0.2);
 }
 :root.dark .callout-caution {
   --tone: #ff8a83;
   --tint: rgba(255, 138, 131, 0.08);
+  --tint-hover: rgba(255, 138, 131, 0.12);
 }
 :root.dark .callout-bug {
   --tone: #ff8a83;
   --tint: rgba(255, 138, 131, 0.1);
+  --tint-hover: color-mix(in srgb, var(--tone) 10%, var(--tint));
 }
 :root.dark .callout-success {
   --tone: #22cea4;
   --tint: rgba(34, 206, 164, 0.1);
+  --tint-hover: rgba(34, 206, 164, 0.15);
 }
 :root.dark .callout-example {
   --tone: #ff7dc7;
   --tint: rgba(255, 125, 199, 0.1);
+  --tint-hover: rgba(255, 125, 199, 0.15);
 }
 :root.dark .callout-quote {
   --tone: #acb2b5;
   --tint: rgba(172, 178, 181, 0.05);
+  --tint-hover: rgba(172, 178, 181, 0.25);
 }
 :root.dark .callout-danger {
   --tone: #ff8a83;
   --tint: rgba(255, 138, 131, 0.1);
+  --tint-hover: rgba(255, 138, 131, 0.2);
 }
 :root.dark .callout-failure {
   --tone: #e49c8c;
   --tint: rgba(228, 156, 140, 0.2);
+  --tint-hover: rgba(228, 156, 140, 0.1);
 }
 :root.dark .callout-question {
   --tone: #b2ba4b;
   --tint: rgba(178, 186, 75, 0.1);
+  --tint-hover: rgba(178, 186, 75, 0.15);
 }
 :root.dark .callout-abstract {
   --tone: #58c5c5;
   --tint: rgba(88, 197, 197, 0.1);
+  --tint-hover: rgba(88, 197, 197, 0.3);
 }

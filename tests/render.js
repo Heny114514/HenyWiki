@@ -44,6 +44,8 @@ try {
         "<script>alert(1)</script>",
         '<div onclick="alert(1)" style="position:fixed">安全内容</div>',
         "```js\nconst x = 3\n```",
+        "[[渲染测试]] 和 *斜体*",
+        "---",
         "### 定义",
         "#### 练习",
         "##### 思考",
@@ -79,7 +81,43 @@ try {
   );
   assert.equal(await css(".answer-space", "display"), "none");
   assert.equal(await p.locator(".callout-warning[open]").count(), 0);
+  const pseudo = (selector, property, part = "::before") =>
+    p
+      .locator(selector)
+      .first()
+      .evaluate(
+        (el, [prop, pseudo]) => getComputedStyle(el, pseudo)[prop],
+        [property, part],
+      );
+  const hover = async (selector) => {
+    await p.locator(selector).first().hover();
+    await p.waitForTimeout(440);
+  };
+  const height = () => p.locator("article").evaluate((el) => el.offsetHeight);
+  const before = await height();
+  await hover("article h1");
+  assert.equal(await pseudo("article h1", "height"), "32px");
+  await hover(".callout-example");
+  assert.equal(await pseudo(".callout-example", "opacity", "::after"), "0.2");
+  await hover("article td");
+  assert.notEqual(await css("article td", "boxShadow"), "none");
+  await hover("article hr");
+  assert.equal(await pseudo("article hr", "rotate", "::after"), "225deg");
+  await hover("article em");
+  assert.equal(await css("article em", "animationName"), "underline-flow");
+  await p.locator("article a").first().focus();
+  await p.waitForSelector("article .preview");
+  await p.waitForTimeout(360);
+  assert.equal(await pseudo("article a", "translate"), "-4px");
+  assert.equal(await height(), before);
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await hover("article h1");
+  assert.equal(await pseudo("article h1", "height"), "22px");
+  await p.mouse.move(0, 0);
+  await p.emulateMedia({ reducedMotion: "no-preference" });
   await p.click(".callout-warning summary");
+  await p.waitForTimeout(350);
+  assert.ok((await height()) > before);
   assert.equal(await p.locator(".callout-warning[open]").count(), 1);
   await p.click('button[title="切换主题"]');
   await p.waitForSelector("html.dark");

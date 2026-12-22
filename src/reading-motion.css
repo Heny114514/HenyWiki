@@ -1,0 +1,392 @@
+/* Phycat reading view. Keep decorations out of printed notes. */
+@media screen {
+  article {
+    --ink: color-mix(in srgb, var(--primary-color) 66%, var(--text));
+    --halo: color-mix(in srgb, var(--accent) 32%, transparent);
+  }
+  article a[href]:not([download]) {
+    text-decoration: none;
+    border-radius: 4px;
+  }
+  article a[href]:not([download])::before,
+  article a[href]:not([download])::after {
+    display: inline-block;
+    opacity: 0.7;
+    color: var(--soft);
+  }
+  article a[href]:not([download])::before {
+    content: "[";
+    margin-right: 1px;
+  }
+  article a[href]:not([download])::after {
+    content: "]";
+    margin-left: 1px;
+  }
+  article a:focus-visible > .preview {
+    display: block;
+  }
+  article .callout {
+    position: relative;
+    overflow: clip;
+  }
+  .callout-note {
+    --stamp: "📝";
+  }
+  .callout-info {
+    --stamp: "ℹ️";
+  }
+  .callout-todo {
+    --stamp: "✅";
+  }
+  .callout-tip {
+    --stamp: "💡";
+  }
+  .callout-warning {
+    --stamp: "⚠️";
+  }
+  .callout-important {
+    --stamp: "📌";
+  }
+  .dark .callout-important,
+  .callout-caution {
+    --stamp: "🔥";
+  }
+  .callout-bug {
+    --stamp: "🐛";
+  }
+  .callout-success {
+    --stamp: "🎉";
+  }
+  .callout-example {
+    --stamp: "🧩";
+  }
+  .callout-quote {
+    --stamp: "💬";
+  }
+  .callout-danger {
+    --stamp: "⚡";
+  }
+  .callout-failure {
+    --stamp: "📉";
+  }
+  .callout-question {
+    --stamp: "❓";
+  }
+  .callout-abstract {
+    --stamp: "📑";
+  }
+  article .callout::after {
+    content: var(--stamp, "✨") / "";
+    position: absolute;
+    right: -10px;
+    bottom: -15px;
+    font:
+      72px/1 "Apple Color Emoji",
+      "Segoe UI Emoji",
+      sans-serif;
+    pointer-events: none;
+    opacity: 0.09;
+    filter: grayscale(100%);
+    transform: rotate(-16deg);
+  }
+  article details.callout:not([open])::after {
+    opacity: 0;
+  }
+  article .callout summary {
+    list-style: none;
+  }
+  article .callout summary::-webkit-details-marker {
+    display: none;
+  }
+  article .callout summary::before {
+    content: "";
+    display: inline-block;
+    width: 0.4em;
+    height: 0.4em;
+    margin: 0 0.7em 0.12em 0;
+    border: solid currentColor;
+    border-width: 2px 2px 0 0;
+    rotate: 45deg;
+  }
+  article details[open].callout > summary::before {
+    rotate: 135deg;
+  }
+  article blockquote:not(.callout) {
+    position: relative;
+    padding-left: 46px;
+  }
+  article blockquote:not(.callout)::before {
+    content: "✨" / "";
+    position: absolute;
+    left: 12px;
+    top: 14px;
+    opacity: 0.65;
+    rotate: -15deg;
+  }
+  .dark article blockquote:not(.callout)::before {
+    content: "💡" / "";
+  }
+  article hr {
+    position: relative;
+    overflow: visible;
+    padding: 8px 0;
+    height: 1px;
+    box-sizing: content-box;
+    background-size: 100% 1px;
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+  article hr::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    translate: -50% -50%;
+    rotate: 45deg;
+    background: var(--bg);
+    border: 1px solid var(--primary-color);
+  }
+}
+@keyframes underline-flow {
+  to {
+    background-position: 16px 100%;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  article details.callout > summary::before {
+    transition: rotate 200ms var(--ease-out);
+  }
+  @supports (interpolate-size: allow-keywords) and
+    selector(details::details-content) {
+    article details.callout::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        block-size 230ms var(--ease-out),
+        opacity 170ms,
+        content-visibility 230ms allow-discrete;
+    }
+    article details.callout[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+  article a[href]:not([download])::before,
+  article a[href]:not([download])::after {
+    transition:
+      translate 300ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      color 200ms,
+      opacity 200ms;
+  }
+  article a[href]:not([download]):is(:hover, :focus-visible)::before {
+    translate: -4px 0;
+  }
+  article a[href]:not([download]):is(:hover, :focus-visible)::after {
+    translate: 4px 0;
+  }
+}
+@media screen and (hover: hover) and (pointer: fine) {
+  article a[href]:not([download]):hover,
+  article a[href]:not([download]):focus-visible {
+    background-color: var(--hover);
+    color: var(--ink);
+  }
+  article a[href]:not([download]):is(:hover, :focus-visible)::before,
+  article a[href]:not([download]):is(:hover, :focus-visible)::after {
+    opacity: 1;
+    color: var(--ink);
+  }
+  article :is(h1, h2, h3, h4, h5, h6):hover {
+    color: var(--ink);
+  }
+  .dark article :is(h1, h2, h3, h4, h5, h6, strong):hover {
+    color: var(--accent);
+    text-shadow: 0 0 12px var(--halo);
+  }
+  article strong:hover {
+    color: var(--ink);
+    box-shadow: 0 2px var(--halo);
+  }
+  article em:hover {
+    color: var(--ink);
+  }
+  article del:hover {
+    text-decoration-color: #ff5555;
+  }
+  article mark {
+    background: linear-gradient(to top, var(--halo), transparent) bottom/100%
+      45% no-repeat;
+  }
+  article mark:hover {
+    background-size: 100% 100%;
+  }
+  article :not(pre) > code:hover {
+    background: var(--accent);
+    color: #161822;
+    box-shadow: 0 0 12px var(--halo);
+  }
+  article pre:hover,
+  article blockquote:not(.callout):hover {
+    border-color: var(--accent);
+    box-shadow: 0 4px 16px var(--halo);
+  }
+  article .callout:is(:hover, :focus-within) {
+    background-color: var(--tint-hover, var(--hover));
+  }
+  article .callout:is(:hover, :focus-within)::after {
+    opacity: 0.2;
+    filter: none;
+  }
+  article td:hover {
+    background: var(--hover);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    color: var(--ink);
+  }
+  article hr:hover::after {
+    background: var(--primary-color);
+    box-shadow: 0 0 10px var(--primary-color);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    article
+      :is(
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        a,
+        strong,
+        em,
+        mark,
+        del,
+        td,
+        tr,
+        blockquote,
+        details,
+        pre,
+        code,
+        kbd
+      ) {
+      transition:
+        color 220ms,
+        background-color 220ms,
+        box-shadow 250ms,
+        border-color 220ms,
+        text-shadow 250ms,
+        background-size 260ms,
+        left 250ms var(--ease-out),
+        text-decoration-color 200ms;
+    }
+    article :is(h1, h2, h3, h4, h5, h6)::before,
+    article :is(h1, h2)::after {
+      transition:
+        width 300ms,
+        height 300ms,
+        margin-top 300ms,
+        left 300ms,
+        opacity 260ms,
+        scale 270ms,
+        background-color 250ms,
+        box-shadow 280ms;
+    }
+    article h1:hover::before {
+      height: 32px;
+      width: 6px;
+      margin-top: 0;
+      left: 4px;
+      opacity: 0.4;
+    }
+    article h1:hover::after {
+      height: 26px;
+      width: 6px;
+      margin-top: 0;
+      left: 12px;
+      box-shadow: 0 0 12px var(--halo);
+    }
+    article h2:hover::before {
+      height: 1.4em;
+      opacity: 0.45;
+    }
+    article h2:hover::after {
+      height: 1.1em;
+      width: 4px;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--halo);
+    }
+    article :is(h3, h4, h5, h6) {
+      left: 0;
+    }
+    article :is(h3, h4, h5, h6):hover {
+      left: 5px;
+    }
+    article h3:hover::before {
+      width: 7px;
+      height: 24px;
+    }
+    article :is(h4, h5):hover::before {
+      scale: 1.2;
+      box-shadow: 0 0 0 4px var(--halo);
+      background: var(--accent);
+    }
+    article h6:hover::before {
+      scale: 1.8 1;
+    }
+    article em:hover {
+      text-decoration: none;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='5'%3E%3Cpath d='M0 2.5Q4 -1 8 2.5T16 2.5' stroke='%23bd93f9' fill='none'/%3E%3C/svg%3E")
+        0 100% repeat-x;
+      animation: underline-flow 0.8s linear infinite;
+    }
+    article .callout::after {
+      transition:
+        transform 350ms var(--ease-out),
+        opacity 300ms,
+        filter 300ms;
+    }
+    article .callout:is(:hover, :focus-within)::after {
+      transform: translate(-10px, -10px) rotate(0deg) scale(1.1);
+    }
+    article blockquote:not(.callout)::before {
+      transition:
+        rotate 260ms,
+        opacity 260ms;
+    }
+    article blockquote:not(.callout):hover::before {
+      rotate: 0deg;
+      opacity: 1;
+    }
+    article hr::after {
+      transition:
+        rotate 400ms var(--ease-out),
+        scale 300ms,
+        background-color 300ms,
+        box-shadow 300ms;
+    }
+    article hr:hover::after {
+      rotate: 225deg;
+      scale: 1.5;
+    }
+    article kbd {
+      position: relative;
+      top: 0;
+      transition: top 130ms;
+    }
+    article kbd:hover {
+      top: 2px;
+    }
+    article img[src^="blob:"] {
+      transition:
+        scale 250ms var(--ease-out),
+        box-shadow 250ms;
+    }
+    article img[src^="blob:"]:not(dialog img):hover {
+      scale: 1.012;
+      box-shadow: 0 5px 18px #16182226;
+    }
+  }
+}
