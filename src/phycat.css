@@ -48,7 +48,7 @@
 .reader > div:first-child {
   background: color-mix(in srgb, var(--bg) 56%, white);
   border-radius: 16px;
-  padding: 12px clamp(16px, 2vw, 36px) 28px;
+  padding: 12px clamp(16px, 1.5vw, 24px) 28px;
   box-shadow: 0 3px 18px #2413250d;
 }
 .dark .reader > div:first-child {

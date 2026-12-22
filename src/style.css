@@ -427,8 +427,20 @@ dialog,
 .reader {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 185px;
-  gap: 40px;
+  gap: 24px;
   overflow-wrap: anywhere;
+}
+@media screen and (min-width: 801px) {
+  main:has(> .reader) {
+    max-width: 1640px;
+    padding-inline: clamp(16px, 2%, 32px);
+  }
+  .reader:has(> aside > .outline:only-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reader > aside:has(> .outline:only-child) {
+    display: none;
+  }
 }
 .line h1 {
   margin-right: auto;
