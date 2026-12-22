@@ -223,17 +223,40 @@ export default function Reader({
     );
     set(heads);
     const key = "scroll:" + path;
-    const dest = heads.find((h) => h.innerText === heading);
-    if (previous.current !== path + heading) {
+    const dest =
+      previous.current !== path + heading && heading
+        ? heads.find((h) => h.innerText === heading)
+        : undefined;
+    previous.current = path + heading;
+    const saved = Number(localStorage.getItem(key));
+    // Images, diagrams and web fonts can change the document height after mount.
+    const restore = () => {
       if (dest) dest.scrollIntoView();
-      else window.scrollTo(0, Number(localStorage.getItem(key)));
-      previous.current = path + heading;
+      else window.scrollTo(0, saved);
+    };
+    const observer = new ResizeObserver(restore);
+    const events = ["wheel", "touchstart", "pointerdown", "keydown"];
+    function stop() {
+      observer.disconnect();
+      events.forEach((name) => window.removeEventListener(name, stop));
     }
+    restore();
+    if (dest || saved) {
+      observer.observe(ref.current!);
+      events.forEach((name) =>
+        window.addEventListener(name, stop, { passive: true }),
+      );
+    }
+    const timer = window.setTimeout(stop, 6000);
     function record() {
       localStorage.setItem(key, String(scrollY));
     }
     window.addEventListener("scroll", record);
-    return () => window.removeEventListener("scroll", record);
+    return () => {
+      stop();
+      clearTimeout(timer);
+      window.removeEventListener("scroll", record);
+    };
   }, [page, heading]);
   const series = w.tree
     .filter(

@@ -48,6 +48,20 @@ try {
   assert.equal(await p.evaluate(() => document.body.scrollWidth), 390);
   console.log("formula errors", await p.locator(".katex-error").count());
   await p.screenshot({ path: "/tmp/henym.png" });
+  await p.setViewportSize({ width: 1280, height: 850 });
+  await p.waitForTimeout(300);
+  await p.mouse.wheel(0, 600);
+  await p.waitForTimeout(500);
+  const before = await p.evaluate(() => scrollY);
+  assert.ok(before > 0);
+  await p.context().setOffline(true);
+  await p.click('a[href="#/history"]');
+  await p.click(".row");
+  await p.waitForSelector("article img");
+  await p.waitForTimeout(800);
+  const after = await p.evaluate(() => scrollY);
+  console.log("offline progress", before, after);
+  assert.equal(after, before);
 } finally {
   await browser.close();
 }

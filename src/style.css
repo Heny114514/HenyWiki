@@ -664,3 +664,6 @@ aside .outline {
   margin: 0;
   color: var(--text);
 }
+html:has(.reader) {
+  overflow-anchor: none;
+}
