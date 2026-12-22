@@ -1,0 +1,147 @@
+.branch-frame {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.branch-frame[inert] {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+}
+.branch-frame > .branch {
+  min-height: 0;
+  overflow: hidden;
+}
+.tree [aria-expanded="true"] svg:first-child {
+  rotate: 90deg;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 7px;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.976;
+    translate: 0 -5px;
+  }
+}
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root {
+    --ease-out: cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+  main:not(:has(.reader)),
+  .reader {
+    animation: reveal 180ms ease-out;
+  }
+  .hero {
+    animation: arrive 320ms var(--ease-out);
+  }
+  .cards a {
+    animation: arrive 260ms var(--ease-out) backwards;
+    transition:
+      transform 180ms var(--ease-out),
+      border-color 180ms,
+      box-shadow 180ms,
+      color 160ms;
+  }
+  .cards a:nth-child(3n + 2) {
+    animation-delay: 35ms;
+  }
+  .cards a:nth-child(3n) {
+    animation-delay: 70ms;
+  }
+  .cards a > svg,
+  .row > svg:last-child {
+    transition: translate 180ms var(--ease-out);
+  }
+  :is(.cards a, .row):hover > svg:last-child {
+    translate: 3px 0;
+  }
+  body,
+  header,
+  .side,
+  .reader > div:first-child,
+  nav a,
+  .tree button,
+  .tree a,
+  .row,
+  .search {
+    transition:
+      background-color 180ms,
+      color 150ms,
+      border-color 180ms;
+  }
+  .branch-frame {
+    transition:
+      grid-template-rows 220ms var(--ease-out),
+      opacity 160ms,
+      visibility 220ms;
+  }
+  .tree button svg:first-child {
+    transition: rotate 190ms var(--ease-out);
+  }
+  .shade,
+  .cover,
+  .preview,
+  dialog::backdrop {
+    animation: reveal 155ms ease-out;
+  }
+  .modal,
+  .settings,
+  dialog[open] {
+    animation: pop 200ms var(--ease-out);
+  }
+  .settings {
+    transform-origin: top right;
+  }
+  .syncing {
+    animation: spin 950ms linear infinite;
+  }
+  .side {
+    transition:
+      translate 230ms var(--ease-out),
+      visibility 230ms,
+      background-color 180ms,
+      color 150ms;
+  }
+  @media (max-width: 800px) {
+    .side {
+      display: flex;
+      translate: -100% 0;
+      visibility: hidden;
+    }
+    .mobile .side {
+      translate: 0;
+      visibility: visible;
+    }
+  }
+  @media (min-width: 801px) {
+    .collapsed .side {
+      display: flex;
+      translate: -100% 0;
+      visibility: hidden;
+    }
+    .shell {
+      transition: margin-left 230ms var(--ease-out);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cards a:hover {
+    transform: none;
+  }
+}

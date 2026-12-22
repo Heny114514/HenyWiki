@@ -16,7 +16,6 @@ import {
   Star,
   Network,
   ChevronRight,
-  ChevronDown,
   Folder,
   FolderOpen,
   FileText,
@@ -52,6 +51,7 @@ import {
 import { prepare, type Page } from "./document";
 import "./style.css";
 import "./phycat.css";
+import "./motion.css";
 const Reader = lazy(() => import("./Reader")),
   Graph = lazy(() => import("./Graph"));
 function stored<T>(key: string, initial: T) {
@@ -161,16 +161,16 @@ function Tree({
     return (
       <div key={p}>
         <button onClick={() => toggle(p)} aria-expanded={expanded}>
-          {expanded ? <ChevronDown /> : <ChevronRight />}
+          <ChevronRight />
           {expanded ? <FolderOpen /> : <Folder />}
           <span>{name}</span>
           <small>{list.length}</small>
         </button>
-        {expanded && (
+        <div className="branch-frame" inert={!expanded}>
           <div className="branch">
             <Tree {...{ notes: list, root: p + "/", open, toggle, path }} />
           </div>
-        )}
+        </div>
       </div>
     );
   });
@@ -445,7 +445,9 @@ function App() {
         >
           <em className={status === "已同步" ? "ok" : ""} />
           {status} <small>{w?.indexSha.slice(0, 7)}</small>
-          <RefreshCw />
+          <RefreshCw
+            className={status === "正在同步" ? "syncing" : undefined}
+          />
         </button>
       </section>
       <div className="shell">
@@ -494,7 +496,7 @@ function App() {
             </section>
           )}
         </header>
-        <main>
+        <main key={kind + "/" + path}>
           <Suspense fallback="正在载入…">
             {!w ? (
               <button onClick={retry}>

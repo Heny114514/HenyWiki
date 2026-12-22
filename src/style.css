@@ -312,7 +312,6 @@ h2 a {
   border: 1px solid var(--rule);
   border-radius: 13px;
   gap: 13px;
-  transition: 0.18s;
 }
 .cards a:hover {
   border-color: #95b9a5;
