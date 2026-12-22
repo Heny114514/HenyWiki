@@ -178,16 +178,44 @@ function Tree({
   toggle: (p: string) => void;
   path: string;
 }) {
-  const groups = new Map<string, Entry[]>();
+  const folders = new Map<string, Entry[]>();
+  const files: Entry[] = [];
   for (const e of notes) {
-    const key = e.path.slice(root.length).split("/")[0];
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key)!.push(e);
+    const separator = e.path.indexOf("/", root.length);
+    if (separator === -1) {
+      files.push(e);
+      continue;
+    }
+    const name = e.path.slice(root.length, separator);
+    if (!folders.has(name)) folders.set(name, []);
+    folders.get(name)!.push(e);
   }
-  return [...groups].map(([name, list]) => {
-    const p = root + name;
-    if (list[0].path === p)
-      return (
+  return (
+    <>
+      {[...folders].map(([name, list]) => {
+        const p = root + name;
+        const expanded = open.includes(p);
+        return (
+          <div key={p}>
+            <button
+              onClick={() => toggle(p)}
+              aria-expanded={expanded}
+              title={name}
+            >
+              <ChevronRight />
+              {expanded ? <FolderOpen /> : <Folder />}
+              <span>{name}</span>
+              <small>{list.length}</small>
+            </button>
+            <div className="branch-frame" inert={!expanded}>
+              <div className="branch">
+                <Tree {...{ notes: list, root: p + "/", open, toggle, path }} />
+              </div>
+            </div>
+          </div>
+        );
+      })}
+      {files.map(({ path: p, title }) => (
         <a
           className={path === p ? "active" : ""}
           key={p}
@@ -195,26 +223,11 @@ function Tree({
           title={p}
         >
           <FileText />
-          <span>{list[0].title}</span>
+          <span>{title}</span>
         </a>
-      );
-    const expanded = open.includes(p);
-    return (
-      <div key={p}>
-        <button onClick={() => toggle(p)} aria-expanded={expanded} title={name}>
-          <ChevronRight />
-          {expanded ? <FolderOpen /> : <Folder />}
-          <span>{name}</span>
-          <small>{list.length}</small>
-        </button>
-        <div className="branch-frame" inert={!expanded}>
-          <div className="branch">
-            <Tree {...{ notes: list, root: p + "/", open, toggle, path }} />
-          </div>
-        </div>
-      </div>
-    );
-  });
+      ))}
+    </>
+  );
 }
 function SearchBox({ w, close }: { w: Wiki; close: () => void }) {
   const [q, set] = useState(""),
