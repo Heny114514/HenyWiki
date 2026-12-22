@@ -76,8 +76,15 @@ try {
   await check(16);
   assert.equal(await page.locator(".diagram-hint").count(), 1);
   await box.hover();
+  const initialY = await page.evaluate(() => scrollY);
+  await page.mouse.wheel(0, 120);
+  await page.waitForFunction((n) => scrollY > n, initialY);
+  assert.equal(await box.evaluate((el) => el.scrollLeft), 0);
+  await box.hover();
   const y = await page.evaluate(() => scrollY);
+  await page.keyboard.down("Shift");
   await page.mouse.wheel(0, 130);
+  await page.keyboard.up("Shift");
   await page.waitForFunction(
     () => document.querySelectorAll(".diagram-viewport")[1].scrollLeft > 0,
   );
@@ -88,9 +95,10 @@ try {
     x,
   );
   assert.equal(await page.evaluate(() => scrollY), y);
-  await box.evaluate((el) => (el.scrollLeft = el.scrollWidth));
+  const middle = await box.evaluate((el) => el.scrollLeft);
   await page.mouse.wheel(0, 120);
   await page.waitForFunction((n) => scrollY > n, y);
+  assert.equal(await box.evaluate((el) => el.scrollLeft), middle);
   await page.click('[title="排版设置"]');
   await page.locator("input[type=range]").press("End");
   await check(24);
@@ -99,7 +107,7 @@ try {
   await page.emulateMedia({ media: "print" });
   assert.ok(await box.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
   console.log(
-    "Wheel, horizontal gesture, page handoff, text size, mobile and print passed",
+    "Normal wheel, Shift+wheel, horizontal gesture, text size, mobile and print passed",
   );
 } finally {
   await browser.close();

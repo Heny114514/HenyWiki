@@ -85,13 +85,13 @@ function ChartViewport({ image }: { image: Chart }) {
     if (!wide) return;
     const box = ref.current!;
     function pan(e: WheelEvent) {
-      // Native horizontal gestures, Shift+wheel and browser zoom stay native.
+      // Some browsers already map Shift+wheel to deltaX. Only convert vertical input.
       if (
         e.deltaX ||
         !e.deltaY ||
         e.ctrlKey ||
         e.metaKey ||
-        e.shiftKey ||
+        !e.shiftKey ||
         e.altKey ||
         !e.cancelable ||
         e.defaultPrevented
@@ -131,7 +131,7 @@ function ChartViewport({ image }: { image: Chart }) {
       </span>
       {wide && (
         <span className="diagram-hint" aria-hidden="true">
-          ↔ 横向滚动查看完整图表
+          ↔ Shift + 滚轮或触控板双指横滑
         </span>
       )}
     </>
